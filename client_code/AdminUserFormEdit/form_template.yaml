@@ -1,0 +1,50 @@
+components:
+- layout_properties: {grid_position: 'CAHPZC,NEMNIA'}
+  name: label_1
+  properties: {text: 'E-mail:'}
+  type: Label
+- data_bindings:
+  - {code: 'self.item[''email'']', property: text, writeback: true}
+  layout_properties: {grid_position: 'CAHPZC,FCFUQD'}
+  name: text_box_title
+  properties: {}
+  type: TextBox
+- layout_properties: {grid_position: 'FJQDGI,FDUFOW ZUQNBP,YIXAKM'}
+  name: label_2
+  properties: {text: 'rfid:'}
+  type: Label
+- layout_properties: {grid_position: 'FJQDGI,FDUFOW HHIOND,KJAKSN'}
+  name: label_3
+  properties: {text: role}
+  type: Label
+- data_bindings:
+  - {code: 'self.item[''rfid'']', property: text, writeback: true}
+  layout_properties: {grid_position: 'FJQDGI,AHUWIX ZGGKNS,ACGQPA'}
+  name: text_box_citrineid
+  properties: {}
+  type: TextBox
+- data_bindings:
+  - {code: 'self.item[''role'']', property: selected_value, writeback: true}
+  - {code: 'self.item[''roles'']', property: placeholder, writeback: false}
+  layout_properties: {grid_position: 'FJQDGI,AHUWIX YLCTYC,AAXJGH'}
+  name: drop_down_role
+  properties:
+    include_placeholder: true
+    items: []
+    placeholder: roles
+  type: DropDown
+- data_bindings:
+  - {code: 'self.item[''enabled'']', property: checked, writeback: true}
+  layout_properties: {grid_position: 'EUPOAI,VJIXFB'}
+  name: check_box_enabled
+  properties: {text: enabled}
+  type: CheckBox
+- data_bindings:
+  - {code: '    self.item[''confirmed_email'']', property: checked, writeback: true}
+  layout_properties: {grid_position: 'HTLNPM,BWQETE'}
+  name: check_box_mail_confirmed
+  properties: {checked: false, text: confirmed_email}
+  type: CheckBox
+container: {type: ColumnPanel}
+custom_component: false
+is_package: true

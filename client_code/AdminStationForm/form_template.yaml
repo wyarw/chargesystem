@@ -1,0 +1,25 @@
+components:
+- event_bindings: {click: button_1_click}
+  layout_properties: {grid_position: 'IJNPZL,MMPHXZ'}
+  name: button_1
+  properties: {icon: 'fa:archive', role: filled, text: Добавить станцию}
+  type: Button
+- components:
+  - name: repeating_panel_1
+    properties: {item_template: AdminStationForm.RowTemplateStation}
+    type: RepeatingPanel
+  layout_properties: {grid_position: 'BYJIWY,SHAVXU'}
+  name: data_grid_1
+  properties:
+    columns:
+    - {data_key: id, expand: false, id: JKSDUP, title: id, width: 77.333251953125}
+    - {data_key: citrineid, expand: false, id: VJQQOR, title: citrineid, width: 148.333251953125}
+    - {data_key: title, expand: false, id: OJLQEN, title: title, width: 162.6666259765625}
+    - {data_key: VIP, expand: false, id: YGZHVW, title: VIP, width: 87.333251953125}
+    - {data_key: user, expand: false, id: DXUMGJ, title: user, width: 74.333251953125}
+    - {data_key: admin, expand: false, id: HNPGSU, title: admin, width: 88.6666259765625}
+    - {data_key: column_1, id: XZZAQN, title: ''}
+    wrap_on: mobile
+  type: DataGrid
+container: {type: ColumnPanel}
+is_package: true

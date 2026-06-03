@@ -1,0 +1,7 @@
+components:
+- layout_properties: {grid_position: 'ACNELY,ODFRMU'}
+  name: label_1
+  properties: {role: title, text: Спасибо что воспользовались нашими услугами.}
+  type: Label
+container: {type: ColumnPanel}
+is_package: true

@@ -1,0 +1,9 @@
+components:
+- data_bindings: []
+  event_bindings: {click: link_1_click}
+  layout_properties: {grid_position: 'YFIMMC,JDXCBO'}
+  name: link_1
+  properties: {}
+  type: Link
+container: {type: ColumnPanel}
+is_package: true

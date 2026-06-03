@@ -1,0 +1,42 @@
+components:
+- components:
+  - data_bindings: []
+    event_bindings: {click: start_button_click}
+    layout_properties: {grid_position: 'IWDPHR,FRKFXX GZMKVF,DZIECR'}
+    name: start_button
+    properties: {enabled: false, icon: 'fa:bolt', role: filled, text: ''}
+    type: Button
+  - data_bindings:
+    - {code: '"Разьем 1: " + self.item[''status1'']', property: text, writeback: false}
+    layout_properties: {grid_position: 'IWDPHR,FRKFXX ANDWTQ,VEYAUS'}
+    name: label_status
+    properties: {align: center, role: null}
+    type: Label
+  - layout_properties: {grid_position: 'IWDPHR,JKXBYY KKEPKC,MICOTD'}
+    name: image_1
+    properties: {height: 35, source: _/theme/200x200ia-75.webp}
+    type: Image
+  - data_bindings:
+    - {code: 'self.item[''title'']', property: text, writeback: false}
+    layout_properties: {grid_position: 'IWDPHR,JKXBYY YDHZVZ,NLBSMN'}
+    name: label_1
+    properties: {align: center, role: null, text: 'self.item[''title'']'}
+    type: Label
+  - event_bindings: {click: start_button_copy_click}
+    layout_properties: {grid_position: 'IWDPHR,WZAFRR PYPCQI,WPGVBN'}
+    name: start_button_copy
+    properties: {enabled: false, icon: 'fa:bolt', role: filled, text: ''}
+    type: Button
+  - data_bindings:
+    - {code: '"Разьем 2: " + self.item[''status2'']', property: text, writeback: false}
+    layout_properties: {grid_position: 'IWDPHR,WZAFRR GAXLIR,IIJTAF'}
+    name: label_status1
+    properties: {align: center}
+    type: Label
+  data_bindings: []
+  layout_properties: {full_width_row: true, grid_position: 'PIIKJF,WALXJJ'}
+  name: column_panel_1
+  properties: {col_spacing: tiny, role: null, wrap_on: never}
+  type: ColumnPanel
+container: {type: ColumnPanel}
+is_package: true

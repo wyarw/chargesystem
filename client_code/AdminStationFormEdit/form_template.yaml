@@ -1,0 +1,42 @@
+components:
+- layout_properties: {grid_position: 'CAHPZC,NEMNIA'}
+  name: label_1
+  properties: {text: 'Название:'}
+  type: Label
+- data_bindings:
+  - {code: 'self.item[''title'']', property: text, writeback: true}
+  layout_properties: {grid_position: 'CAHPZC,FCFUQD'}
+  name: text_box_title
+  properties: {}
+  type: TextBox
+- layout_properties: {grid_position: 'FJQDGI,FDUFOW'}
+  name: label_2
+  properties: {text: 'Citrine ID:'}
+  type: Label
+- data_bindings:
+  - {code: 'self.item[''citrineid'']', property: text, writeback: true}
+  layout_properties: {grid_position: 'FJQDGI,AHUWIX'}
+  name: text_box_citrineid
+  properties: {}
+  type: TextBox
+- data_bindings:
+  - {code: 'self.item[''admin'']', property: checked, writeback: true}
+  layout_properties: {grid_position: 'EUPOAI,VJIXFB'}
+  name: check_box_1
+  properties: {text: Admin}
+  type: CheckBox
+- data_bindings:
+  - {code: 'self.item[''VIP'']', property: checked, writeback: true}
+  layout_properties: {grid_position: 'HTLNPM,BWQETE'}
+  name: check_box_VIP
+  properties: {checked: false, text: VIP}
+  type: CheckBox
+- data_bindings:
+  - {code: 'self.item[''user'']', property: checked, writeback: true}
+  layout_properties: {grid_position: 'CSBNIR,MURNPM'}
+  name: check_box_user
+  properties: {text: USER}
+  type: CheckBox
+container: {type: ColumnPanel}
+custom_component: false
+is_package: true

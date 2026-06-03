@@ -1,0 +1,21 @@
+components:
+- components:
+  - layout_properties: {}
+    name: repeating_panel_1
+    properties: {item_template: AdminUserForm.RowTemplateStation_copy}
+    type: RepeatingPanel
+  data_bindings: []
+  layout_properties: {full_width_row: false, grid_position: 'BYJIWY,SHAVXU'}
+  name: data_grid_1
+  properties:
+    columns:
+    - {data_key: email, expand: false, id: JKSDUP, title: e-mail, width: 189}
+    - {data_key: role, expand: false, id: VJQQOR, title: role, width: 118}
+    - {data_key: rfid, expand: false, id: OJLQEN, title: rfid, width: 162.6666259765625}
+    - {data_key: enabled, expand: false, id: YGZHVW, title: enabled, width: 78}
+    - {data_key: confirmed_email, expand: false, id: DXUMGJ, title: email-confirmed, width: 85}
+    - {data_key: column_1, expand: false, id: XZZAQN, title: '', width: 156}
+    wrap_on: mobile
+  type: DataGrid
+container: {type: ColumnPanel}
+is_package: true

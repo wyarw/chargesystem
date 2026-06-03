@@ -1,0 +1,36 @@
+components:
+- data_bindings:
+  - {code: 'self.item[''user'']', property: checked, writeback: false}
+  layout_properties: {column: DXUMGJ}
+  name: check_box_1
+  properties: {checked: false, enabled: false, text: ''}
+  type: CheckBox
+- data_bindings:
+  - {code: 'self.item[''admin'']', property: checked, writeback: false}
+  layout_properties: {column: HNPGSU}
+  name: check_box_2
+  properties: {enabled: false, text: ''}
+  type: CheckBox
+- data_bindings:
+  - {code: 'self.item[''VIP'']', property: checked, writeback: false}
+  layout_properties: {column: YGZHVW}
+  name: check_box_3
+  properties: {enabled: false, text: ''}
+  type: CheckBox
+- components:
+  - event_bindings: {click: button_1_click}
+    layout_properties: {}
+    name: button_1
+    properties: {background: 'theme:On Tertiary', icon: 'fa:edit', text: ''}
+    type: Button
+  - event_bindings: {click: button_2_click}
+    layout_properties: {}
+    name: button_2
+    properties: {foreground: 'theme:Error', icon: 'fa:remove', text: ''}
+    type: Button
+  layout_properties: {column: XZZAQN}
+  name: flow_panel_1
+  properties: {}
+  type: FlowPanel
+container: {type: DataRowPanel}
+is_package: true
