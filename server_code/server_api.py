@@ -93,7 +93,7 @@ def _current_user_role_and_id():
 def get_Stations_for_current_user():
   role, user_id, rfid = _current_user_role_and_id()
 
-  # Фильтруем станции по роли
+  # 1. Получаем список разрешенных станций из внутренней базы Anvil
   if role == "Admin":
     rows = app_tables.anvilstations.search(admin=True)
   elif role == "VIP":
@@ -101,27 +101,57 @@ def get_Stations_for_current_user():
   else:
     rows = app_tables.anvilstations.search(user=True)
 
-    # Получаем статусы из внешней базы
+  # 2. Запрашиваем реальные статусы из внешней базы PostgreSQL ядра CitrineOS
   connector_rows = get_connector_status()
 
-    # Делаем словарь вида {stationID: {connectorid: status}}
+  # Словарь перевода статусов OCPP на русский язык
+  status_translation = {
+    "Available": "Доступен",
+    "Preparing": "Подготовка",
+    "Charging": "Занято (Зарядка)",
+    "SuspendedEV": "Ожидание авто",
+    "Unavailable": "Недоступен",
+    "Faulted": "Ошибка"
+  }
+
+  # 3. Строим гибкую карту: { 'ИмяСтанции': [список словарей с реальными номерами и статусами разъемов] }
   connector_map = {}
   for row in connector_rows:
-    sid = row['stationId']
-    cid = row['connectorId']
-    status = row['status']
-    connector_map.setdefault(sid, {})[cid] = status
+    sid = row['stationId']      # Например, 'ChargeStationOne'
+    cid = row['connectorId']    # Реальный номер из базы: 1, 2, 3 или 4
+    raw_status = row['status']
+    translated_status = status_translation.get(raw_status, raw_status)
+
+    # Складываем коннекторы списком для каждой станции
+    connector_map.setdefault(sid, []).append({
+      "number": cid,
+      "status": translated_status
+    })
+
   anvilstations = []
   for r in rows:
-    sid = r['citrineid']   # ключ для связи
-    statuses = connector_map.get(sid, {})
+    sid = r['citrineid']   # Идентификатор связи (например, 'ChargeStationOne')
+
+    # Получаем список реальных разъемов для этой станции
+    station_connectors = connector_map.get(sid, [])
+
+    # Сортируем разъемы по возрастанию их номеров в базе
+    station_connectors = sorted(station_connectors, key=lambda x: x['number'])
+
+    # Вытаскиваем первый и второй доступные разъемы, какими бы ни были их ID в СУБД
+    c1_info = station_connectors[0] if len(station_connectors) > 0 else {"number": 1, "status": "Неизвестно"}
+    c2_info = station_connectors[1] if len(station_connectors) > 1 else {"number": 2, "status": "Неизвестно"}
+
     anvilstations.append({
       "id": r['id'],
       "citrineid": r['citrineid'],
       "title": r['title'],
-      "status1": statuses.get(1, "Unknown"),  # connectorid=1,
-      "status2": statuses.get(2, "Unknown"),  # connectorid=2
+      # Выводим реальный физический номер порта и его статус для плашки №1
+      "status1": f"Порт {c1_info['number']}: {c1_info['status']}",  
+      # Выводим реальный физический номер порта и его статус для плашки №2
+      "status2": f"Порт {c2_info['number']}: {c2_info['status']}",  
     })
+
   return anvilstations
 
 @anvil.server.callable
