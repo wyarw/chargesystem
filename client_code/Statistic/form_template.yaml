@@ -4,9 +4,18 @@ components:
   name: label_1
   properties: {role: headline, text: Статистика}
   type: Label
-- layout_properties: {grid_position: 'AORFUP,TEKRCB'}
-  name: repeating_panel_1
-  properties: {item_template: Statistic.ItemTemplate4}
-  type: RepeatingPanel
+- components:
+  - layout_properties: {}
+    name: repeating_panel_1
+    properties: {item_template: Statistic.ItemTemplate4}
+    type: RepeatingPanel
+  layout_properties: {grid_position: 'TNUUFO,GIKOHI'}
+  name: data_grid_1
+  properties:
+    columns:
+    - {data_key: data, id: JKSDUP, title: Дата}
+    - {data_key: kwt, expand: false, id: VJQQOR, title: кВт, width: 251.4619140625}
+    - {data_key: user, id: OJLQEN, title: Пользователь}
+  type: DataGrid
 container: {type: ColumnPanel}
 is_package: true
