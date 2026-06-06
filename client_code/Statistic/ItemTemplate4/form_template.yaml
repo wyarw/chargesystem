@@ -3,19 +3,30 @@ components:
   - {code: 'self.item[''data'']', property: text, writeback: false}
   layout_properties: {grid_position: 'SXSXMI,QHTNHK'}
   name: label_1
-  properties: {border: '1'}
+  properties:
+    border: '1'
+    spacing:
+      margin: [null, null, null, '4']
+      padding: [null, null, null, '5']
   type: Label
 - data_bindings:
   - {code: 'self.item[''kwt'']', property: text, writeback: false}
-  layout_properties: {grid_position: 'SXSXMI,NPEQFD'}
+  layout_properties: {grid_position: 'SXSXMI,EVBOBC'}
   name: label_2
-  properties: {border: '1'}
+  properties:
+    border: '1'
+    spacing:
+      margin: [null, '', null, '']
+      padding: [null, null, null, '5']
   type: Label
 - layout_properties: {grid_position: 'SXSXMI,JPMMRX'}
   name: label_3
-  properties: {}
+  properties:
+    spacing:
+      margin: [null, '5', null, null]
+      padding: [null, '6', null, '5']
   type: Label
 container:
-  properties: {col_widths: '{"QHTNHK":20,"NPEQFD":20,"JPMMRX":20}', visible: true}
+  properties: {col_widths: '{"QHTNHK":20,"JPMMRX":20,"EVBOBC":20}', visible: true}
   type: ColumnPanel
 is_package: true
