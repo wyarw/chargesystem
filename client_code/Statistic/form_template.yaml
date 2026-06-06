@@ -13,9 +13,9 @@ components:
   name: data_grid_1
   properties:
     columns:
-    - {data_key: data, id: JKSDUP, title: Дата}
-    - {data_key: kwt, expand: false, id: VJQQOR, title: кВт, width: 251.4619140625}
-    - {data_key: user, id: OJLQEN, title: Пользователь}
+    - {data_key: data, expand: false, id: JKSDUP, title: Дата, width: 248.716796875}
+    - {data_key: kwt, expand: false, id: VJQQOR, title: кВт, width: 248.2216796875}
+    - {data_key: user, expand: false, id: OJLQEN, title: Пользователь, width: 252.9619140625}
   type: DataGrid
 container: {type: ColumnPanel}
 is_package: true

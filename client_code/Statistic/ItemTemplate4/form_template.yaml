@@ -15,5 +15,7 @@ components:
   name: label_3
   properties: {}
   type: Label
-container: {type: ColumnPanel}
+container:
+  properties: {col_widths: '{"QHTNHK":20,"NPEQFD":20,"JPMMRX":20}', visible: true}
+  type: ColumnPanel
 is_package: true
