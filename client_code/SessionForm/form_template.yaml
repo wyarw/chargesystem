@@ -1,5 +1,6 @@
 components:
-- layout_properties: {grid_position: 'UFGTXV,UOFDMO'}
+- data_bindings: []
+  layout_properties: {grid_position: 'UFGTXV,UOFDMO'}
   name: info_label
   properties: {}
   type: Label
