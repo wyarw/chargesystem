@@ -11,4 +11,4 @@ class ItemTemplateAdmin(ItemTemplateAdminTemplate):
     # если ты переименовывал их в дизайнере.
     self.label_1.text = self.item.get('data', 'Нет даты')
     self.label_2.text = f"{self.item.get('kwt', '0')} кВт"
-    self.label_3.text = f"Водитель: {self.item.get('user', 'Не указан')}"
+    self.label_3.text = f"{self.item.get('user', 'Не указан')}"
