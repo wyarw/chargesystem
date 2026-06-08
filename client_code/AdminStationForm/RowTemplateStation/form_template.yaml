@@ -32,5 +32,7 @@ components:
   name: flow_panel_1
   properties: {}
   type: FlowPanel
-container: {type: DataRowPanel}
+container:
+  properties: {align: left}
+  type: DataRowPanel
 is_package: true
