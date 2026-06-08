@@ -1,8 +1,8 @@
-from ._anvil_designer import ItemTemplate4Template
+from ._anvil_designer import ItemTemplateAdminTemplate
 from anvil import *
 import anvil.users
 
-class ItemTemplate4(ItemTemplate4Template):
+class ItemTemplateAdmin(ItemTemplateAdminTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
