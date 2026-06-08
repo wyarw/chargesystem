@@ -12,9 +12,9 @@ class StationView(StationViewTemplate):
     # Set Form properties and Data Bindings.
     self.init_components(**properties)
     # Any code you write here will run before the form opens.
-    if self.item['status1'] == "Preparing":
+    if self.item['status1'] == "Подготовка":
       self.start_button.enabled = True
-    if self.item['status2'] == "Preparing":
+    if self.item['status2'] == "Подготовка":
       self.start_button_copy.enabled = True
 
   def start_button_click(self, **event_args):
