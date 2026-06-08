@@ -20,7 +20,6 @@ unique_ids:
     StationsForm.StationView: '1764834230584366929010958.9889'
     Statistic: '1765890089941171603414696.45236'
     Statistic.ItemTemplate4: '1765890129440703057323242.0161'
-    Statistic.RowTemplate1: '1780670651289728130157444.7948'
   modules: {}
   scripts: {}
   server_modules:
