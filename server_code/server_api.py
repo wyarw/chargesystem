@@ -56,30 +56,39 @@ def get_rfid_history(rfid):
     
 
 @anvil.server.callable
-def get_active_trunsaction():
+def get_active_transactions():
   role, user_id, rfid = _current_user_role_and_id()
   conn = connect()
+  
   with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-    cur.execute('''
-                SELECT t.id, t."totalKwh", t."stationId", t."startTime", t."connectorId"
-                FROM public."Transactions" t
-                JOIN public."Authorizations" a
-                ON t."authorizationId" = a.id
-                WHERE a."idToken" = %s
-                AND t."isActive" = %s
-                LIMIT 1
-                ''',(rfid,True))
-    row = cur.fetchone()
-    
-
+    if role == "Admin":
+      
+      cur.execute('''
+                  SELECT t.id, t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
+                  FROM public."Transactions" t
+                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                  WHERE t."isActive" = %s
+                  ''', (True,))
+    else:
+      
+      cur.execute('''
+                  SELECT t.id, t."totalKwh", t."stationId", t."startTime", t."connectorId", %s AS "user_rfid"
+                  FROM public."Transactions" t
+                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                  WHERE a."idToken" = %s AND t."isActive" = %s
+                  ''', (rfid, rfid, True))
+                  
+    rows = cur.fetchall()
     cur.close()
     conn.close()
 
-    if row:
+  if rows:
+    for row in rows:
       row['totalKwh'] = str(row["totalKwh"])
-      return row
-    else:
-      return None
+      row['startTime'] = row['startTime'].strftime("%Y-%m-%d %H:%M")
+    return rows  
+  return []
+
     
 
 @anvil.server.callable
@@ -117,12 +126,11 @@ def get_Stations_for_current_user():
   # 3. Строим гибкую карту: { 'ИмяСтанции': [список словарей с реальными номерами и статусами разъемов] }
   connector_map = {}
   for row in connector_rows:
-    sid = row['stationId']      # Например, 'ChargeStationOne'
-    cid = row['connectorId']    # Реальный номер из базы: 1, 2, 3 или 4
+    sid = row['stationId']      
+    cid = row['connectorId']    
     raw_status = row['status']
     translated_status = status_translation.get(raw_status, raw_status)
 
-    # Складываем коннекторы списком для каждой станции
     connector_map.setdefault(sid, []).append({
       "number": cid,
       "status": translated_status
@@ -130,7 +138,7 @@ def get_Stations_for_current_user():
 
   anvilstations = []
   for r in rows:
-    sid = r['citrineid']   # Идентификатор связи (например, 'ChargeStationOne')
+    sid = r['citrineid']   
 
     # Получаем список реальных разъемов для этой станции
     station_connectors = connector_map.get(sid, [])
@@ -138,7 +146,7 @@ def get_Stations_for_current_user():
     # Сортируем разъемы по возрастанию их номеров в базе
     station_connectors = sorted(station_connectors, key=lambda x: x['number'])
 
-    # Вытаскиваем первый и второй доступные разъемы, какими бы ни были их ID в СУБД
+    # Вытаскиваем первый и второй доступные разъемы
     c1_info = station_connectors[0] if len(station_connectors) > 0 else {"number": 1, "status": "Неизвестно"}
     c2_info = station_connectors[1] if len(station_connectors) > 1 else {"number": 2, "status": "Неизвестно"}
 
@@ -146,25 +154,59 @@ def get_Stations_for_current_user():
       "id": r['id'],
       "citrineid": r['citrineid'],
       "title": r['title'],
-      # Выводим реальный физический номер порта и его статус для плашки №1
-      "status1": f"Порт {c1_info['number']}: {c1_info['status']}",  
-      # Выводим реальный физический номер порта и его статус для плашки №2
-      "status2": f"Порт {c2_info['number']}: {c2_info['status']}",  
+      # СИНТАКСИС ИСПРАВЛЕН: Передаем чистую строку статуса напрямую
+      "status1": c1_info['status'],  
+      "status2": c2_info['status'],  
     })
 
   return anvilstations
 
+
 @anvil.server.callable
-def get_ststistic_for_current_user():
+def get_statistic_for_current_user():
   role, user_id, rfid = _current_user_role_and_id()
-  rows = get_rfid_history(rfid)
+  conn = connect()
+  
+  with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+    if role == "Admin":
+      # Админ видит ВСЕ транзакции за месяц и email (или RFID) тех, кто заряжался
+      cur.execute('''
+                  SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
+                         t."createdAt" AS "startTime",
+                         a."idToken" AS "user_identity"
+                  FROM public."Transactions" t
+                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                  WHERE t."createdAt" >= date_trunc('month', current_date)
+                  ORDER BY t."createdAt" DESC
+                  ''')
+    else:
+      # Обычный пользователь видит только свои
+      cur.execute('''
+                  SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
+                         t."createdAt" AS "startTime",
+                         %s AS "user_identity"
+                  FROM public."Transactions" t
+                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                  WHERE a."idToken" = %s
+                  AND t."createdAt" >= date_trunc('month', current_date)
+                  ORDER BY t."createdAt" DESC
+                  ''', (user_id, rfid))
+                  
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
 
   stat = []
   for r in rows:
-    stat.append({
-      "data": r['startTime'].strftime("%Y-%m-%d"),
+    item = {
+      "data": r['startTime'].strftime("%Y-%m-%d %H:%M"),
       "kwt": r['totalKwh']
-    })
+    }
+    # Если зашел админ, добавляем поле с инфой о пользователе для колонки в таблице
+    if role == "Admin":
+      item["user"] = r['user_identity']  # Выведет RFID или Email в зависимости от связки БД
+    stat.append(item)
+    
   return stat
 
 
