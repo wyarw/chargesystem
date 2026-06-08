@@ -24,6 +24,6 @@ unique_ids:
   modules: {}
   scripts: {}
   server_modules:
-    ServerModule1: '1764836355547360173712961.9015'
+    ServerModule: '1764836355547360173712961.9015'
     server_admin: '1764843869230434765912968.55347'
     server_api: '1764843853484409946091811.081'
