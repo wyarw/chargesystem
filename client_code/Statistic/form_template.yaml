@@ -10,7 +10,7 @@ components:
     properties: {item_template: Statistic.ItemTemplate4}
     type: RepeatingPanel
   layout_properties: {grid_position: 'TNUUFO,GIKOHI'}
-  name: data_grid_1
+  name: data_grid_admin
   properties:
     columns:
     - {data_key: data, expand: false, id: JKSDUP, title: Дата, width: 320}
