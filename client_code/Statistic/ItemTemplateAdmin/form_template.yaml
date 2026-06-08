@@ -19,6 +19,12 @@ components:
       margin: [null, '', null, '']
       padding: [null, null, null, '5']
   type: Label
+- data_bindings:
+  - {code: 'self.item[''user'']', property: text, writeback: false}
+  layout_properties: {grid_position: 'SXSXMI,XHZOPV'}
+  name: label_3
+  properties: {}
+  type: Label
 container:
   properties: {col_widths: '{"QHTNHK":20,"EVBOBC":20}', visible: true}
   type: ColumnPanel
