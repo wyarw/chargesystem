@@ -10,6 +10,7 @@ class LogOutForm(LogOutFormTemplate):
     # Задаем стартовое количество секунд для обратного отсчета
     self.seconds_left = 3
 
+  @handle("timer_1", "tick")
   def timer_1_tick(self, **event_args):
     self.seconds_left -= 1
 
