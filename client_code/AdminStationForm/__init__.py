@@ -9,12 +9,10 @@ from ..AdminStationFormEdit import AdminStationFormEdit
 
 class AdminStationForm(AdminStationFormTemplate):
   def __init__(self, **properties):
-    # Set Form properties and Data Bindings.
     self.init_components(**properties)
     self.refresh_stations()
     self.repeating_panel_1.set_event_handler('x-delete_station', self.delete_station)
     self.repeating_panel_1.set_event_handler('x-edit_station', self.edit_station)
-    # Any code you write here will run before the form opens.
 
   def button_1_click(self, **event_args):
     new_station = {'title':'','citrineid':'','admin':False,'VIP':False,'user':False}
@@ -26,7 +24,6 @@ class AdminStationForm(AdminStationFormTemplate):
       buttons=[("Save", True), ("Cancel", False)],
     )
     if save_clicked:
-      #print(form.item)
       anvil.server.call('add_station', new_station)
 
 

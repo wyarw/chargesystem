@@ -8,10 +8,8 @@ import anvil.users
 
 class Homepage(HomepageTemplate):
   def __init__(self, **properties):
-    # Set Form properties and Data Bindings.
     self.init_components(**properties)
     
-    # ИНИЦИАЛИЗАЦИЯ СЕМАФОРА: при старте система свободна
     self.is_loading = False
     
     user = anvil.users.get_user()
@@ -44,19 +42,14 @@ class Homepage(HomepageTemplate):
     
   
   def load_content(self, key):
-    # 1. ПРОВЕРКА СЕМАФОРА: Если ИС прямо сейчас загружает данные — ПОЛНОСТЬЮ ИГНОРИРУЕМ НОВЫЙ КЛИК
     if self.is_loading:
-      return # Выходим из функции, не переключая экран и не нагружая СУБД
+      return 
       
-    # Включаем семафор (ИС занята)
     self.is_loading = True
     
-    # 2. ЖЕСТКАЯ ОЧИСТКА КОНТЕЙНЕРА: стираем прошлый экран СРАЗУ на входе,
-    # чтобы формы физически не могли наложиться друг на друга
     self.content_panel.clear()
     
     try:
-      # Авто-выбор вкладки делаем ТОЛЬКО при старте приложения
       if key == "start":
         try:
           active_sessions = anvil.server.call('get_active_transactions')
@@ -68,10 +61,8 @@ class Homepage(HomepageTemplate):
           alert(f"Ошибка стартовой проверки сессий: {e}")
           key = "stations"
         
-        # Повторно очищаем контейнер, если внутри блока start произошел сбой
         self.content_panel.clear()
         
-      # Маршрутизация по вкладкам
       if key == "stations":
         from ..StationsForm import StationsForm
         self.content_panel.add_component(StationsForm(role=self.role))
@@ -93,7 +84,6 @@ class Homepage(HomepageTemplate):
     except Exception as e:
       alert(f"Ошибка монтирования интерфейсного компонента: {e}")
     finally:
-      # 3. БЛОК FINALLY ОТРАБОТАЕТ ВСЕГДА: Снимаем блокировку, когда форма ПОЛНОСТЬСТЬЮ отрисовалась
       self.is_loading = False
 
 

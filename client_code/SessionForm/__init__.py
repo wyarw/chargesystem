@@ -9,14 +9,12 @@ from anvil.tables import app_tables
 
 class SessionForm(SessionFormTemplate):
   def __init__(self, **properties):
-    # Set Form properties and Data Bindings.
     self.init_components(**properties)
   
     self.refresh_session()
 
   def refresh_session(self):
     try:
-      # Запрашиваем с бэкенда список всех активных транзакций
       data_list = anvil.server.call('get_active_transactions')
       
       if not data_list:
@@ -24,7 +22,6 @@ class SessionForm(SessionFormTemplate):
         self.stop_button.enabled = False
         return
         
-      # Если бэкенд возвращает одну строку вместо списка, принудительно оборачиваем её в список
       if isinstance(data_list, dict):
         data_list = [data_list]
         

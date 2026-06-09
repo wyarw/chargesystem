@@ -9,9 +9,7 @@ from anvil.tables import app_tables
 
 class StationView(StationViewTemplate):
   def __init__(self, **properties):
-    # Set Form properties and Data Bindings.
     self.init_components(**properties)
-    # Any code you write here will run before the form opens.
     if self.item['status1'] == "Подготовка":
       self.start_button.enabled = True
     if self.item['status2'] == "Подготовка":
