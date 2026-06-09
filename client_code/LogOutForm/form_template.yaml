@@ -1,7 +1,19 @@
 components:
 - layout_properties: {grid_position: 'ACNELY,ODFRMU'}
   name: label_1
-  properties: {role: title, text: Спасибо что воспользовались нашими услугами.}
+  properties: {align: center, bold: false, role: title, text: 'Спасибо, что воспользовались нашими услугами!'}
+  type: Label
+- layout_properties: {grid_position: 'FDNNEU,MFUAXX'}
+  name: image_1
+  properties: {source: _/theme/images.jpeg}
+  type: Image
+- layout_properties: {grid_position: 'FDNNEU,HJBPBL'}
+  name: timer_1
+  properties: {interval: 1}
+  type: Timer
+- layout_properties: {grid_position: 'LSLVJK,CHIZMG'}
+  name: label_2
+  properties: {align: center, text: ' Автоматический возврат на экран авторизации через 3 сек...'}
   type: Label
 container: {type: ColumnPanel}
 is_package: true
