@@ -88,8 +88,7 @@ def get_active_transactions():
       row['startTime'] = row['startTime'].strftime("%Y-%m-%d %H:%M")
     return rows  
   return []
-
-    
+   
 
 @anvil.server.callable
 def _current_user_role_and_id():
@@ -234,6 +233,7 @@ def start_session_for_station(station_id,port_id):
     pass
   return res
 
+
 @anvil.server.callable
 def stop_session_for_station(station_id,trans_id):
   resp = requests.post(
@@ -249,6 +249,7 @@ def stop_session_for_station(station_id,trans_id):
   except Exception as e:
     pass
   return res
+
 
 @anvil.server.callable
 def stop_session(session_id):
@@ -286,6 +287,7 @@ def export_user_history_csv():
 
   return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name="history.csv")
 
+
 @anvil.server.callable
 def get_monthly_statistics(month):
   role, user_id, rfid = _current_user_role_and_id()
@@ -299,6 +301,7 @@ def get_monthly_statistics(month):
     "total_energy": r['total_energy'],
     "total_cost": r['total_cost']
   } for r in rows]
+
 
 @anvil.server.callable
 def export_monthly_statistics_csv(month):
@@ -314,13 +317,11 @@ def export_monthly_statistics_csv(month):
     writer.writerow([r['user_id'], r['month'], r['total_sessions'], r['total_energy'], r['total_cost']])
   return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=f"stats_{month}.csv")
 
+
 @anvil.server.callable
 def get_current_month():
   from datetime import datetime
   return datetime.utcnow().strftime("%Y-%m")
-
-
-
 
 
 @anvil.server.callable
