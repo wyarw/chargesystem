@@ -5,7 +5,7 @@ components:
   type: Label
 - layout_properties: {grid_position: 'FDNNEU,MFUAXX'}
   name: image_1
-  properties: {source: _/theme/images.jpeg}
+  properties: {source: _/theme/images-removebg-preview.png}
   type: Image
 - layout_properties: {grid_position: 'FDNNEU,HJBPBL'}
   name: timer_1
