@@ -2,7 +2,7 @@ components:
 - components:
   - layout_properties: {}
     name: repeating_panel_1
-    properties: {item_template: AdminUserForm.RowTemplateStation_copy}
+    properties: {item_template: AdminUserForm.RowTemplateUser}
     type: RepeatingPanel
   data_bindings: []
   layout_properties: {full_width_row: false, grid_position: 'BYJIWY,SHAVXU'}
