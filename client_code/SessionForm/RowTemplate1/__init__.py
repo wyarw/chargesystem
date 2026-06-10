@@ -23,6 +23,7 @@ class RowTemplate1(RowTemplate1Template):
     self.label_3.text = f"{kwh if kwh is not None else 0} кВт·ч"
 
   # ИСПРАВЛЕНО под ваше имя кнопки со скриншота (button_1)
+  @handle("button_1", "click")
   def button_1_click(self, **event_args):
     """Эта кнопка остановит СТРОГО ту сессию, напротив которой она нажата"""
     try:
