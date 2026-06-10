@@ -95,7 +95,10 @@ class Homepage(HomepageTemplate):
         self.content_panel.add_component(StationsForm(role=self.role))
       elif key == "session":
         from ..SessionForm import SessionForm
-        self.content_panel.add_component(SessionForm(role=self.role))
+        session_instance = SessionForm(role=self.role)
+        self.content_panel.add_component(session_instance)
+        # Форсируем бесшумный апдейт базы данных в момент открытия!
+        session_instance.refresh_session()
       elif key == "Statistic":
         from ..Statistic import Statistic
         self.content_panel.add_component(Statistic(role=self.role))

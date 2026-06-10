@@ -7,7 +7,7 @@ class RowTemplate1(RowTemplate1Template):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-    # 1. ИСПРАВЛЕНО: Достаем текстовые поля по их физическому порядку в таблице
+    # 1. При первом создании строки один раз отрисовываем весь текст
     all_labels = self.get_components()
 
     station = self.item.get('stationId', 'Неизвестно')
@@ -20,49 +20,28 @@ class RowTemplate1(RowTemplate1Template):
     is_admin = current_user and current_user['role'] == 'Admin'
 
     if is_admin:
-      info_text = (
-        f"Станция: {station} | Коннектор: {connector}\n"
-        f"Водитель: {driver_email} ({rfid_code})\n"
-        f"Начата: {time}"
-      )
+      info_text = f"Станция: {station} | Коннектор: {connector}\nВодитель: {driver_email} ({rfid_code})\nНачата: {time}"
     else:
-      info_text = (
-        f"Станция: {station} | Коннектор: {connector}\n"
-        f"Начата: {time}"
-      )
+      info_text = f"Станция: {station} | Коннектор: {connector}\nНачата: {time}"
 
-    kwh_text = f"{self.item.get('totalKwh', 0)} кВт·ч"
-
-    # 2. ИСПРАВЛЕНО: Раскладываем текст строго по колонкам (1-я, 2-я, 3-я)
     if len(all_labels) >= 1:
       all_labels[0].text = "•"  # Колонка №
-
     if len(all_labels) >= 2:
-      all_labels[1].text = info_text  # Колонка "Информация о зарядке"
-
+      all_labels[1].text = info_text  # Информация о зарядке
     if len(all_labels) >= 3:
-      all_labels[2].text = kwh_text  # Колонка "Энергия"
+      all_labels[2].text = f"{self.item.get('totalKwh', 0)} кВт·ч"  # Энергия
 
-  def update_data(self, new_item):
-    """Метод бесшумного обновления данных без мерцания интерфейса"""
-    # Обновляем внутренний словарь данных строки
-    self.item = new_item
-
-    # Достаем текстовые поля ячеек
+  def update_kwh(self, new_kwh):
+    """Метод бесшумного обновления ТОЛЬКО киловатт без перерисовки всей строки"""
     all_labels = self.get_components()
-
     if len(all_labels) >= 3:
-      # Меняем строго текст в третьей колонке (Энергия)
-      kwh_text = f"{self.item.get('totalKwh', 0)} кВт·ч"
+      new_text = f"{new_kwh} кВт·ч"
+      # Меняем текст только если цифра реально изменилась (это убирает моргание)
+      if all_labels[2].text != new_text:
+        all_labels[2].text = new_text
 
-      # Если текст изменился, обновляем его (это исключит даже микро-мерцание текста)
-      if all_labels[2].text != kwh_text:
-        all_labels[2].text = kwh_text
-
-  
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
-    """Эта кнопка остановит СТРОГО ту сессию, напротив которой она нажата"""
     try:
       station_id = self.item.get('stationId')
       transaction_id = self.item.get('transactionId')
@@ -75,15 +54,12 @@ class RowTemplate1(RowTemplate1Template):
 
       if data:
         Notification(f"Зарядка на станции {station_id} успешно остановлена!", 
-                     title="Статус сессии", 
-                     style="success", 
-                     timeout=2).show()
+                     title="Статус сессии", style="success", timeout=2).show()
 
         main_homepage = get_open_form()
         if hasattr(main_homepage, 'load_content'):
           main_homepage.load_content("stations")
       else:
         alert("Станция отклонила запрос на остановку (Rejected).")
-
     except Exception as e:
       alert(f"Ошибка принудительной остановки: {e}")
