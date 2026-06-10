@@ -21,13 +21,11 @@ class StationView(StationViewTemplate):
       resp = anvil.server.call('start_session_for_station', station_copy['id'], 1)
 
       if resp:
-        # 1. ИСПРАВЛЕНО: Бесшумное уведомление вместо навязчивого alert()
         Notification("Зарядка успешно началась! Перенаправление...", 
                      title="Статус сессии", 
                      style="success", 
                      timeout=2).show()
 
-        # 2. ИСПРАВЛЕНО: Автоматический бесшовный переход на вкладку "Текущая сессия"
         main_homepage = get_open_form()
         if hasattr(main_homepage, 'load_content'):
           main_homepage.load_content("session")
@@ -43,7 +41,6 @@ class StationView(StationViewTemplate):
       resp = anvil.server.call('start_session_for_station', station_copy['id'], 2)
 
       if resp:
-        # То же самое для второго коннектора
         Notification("Зарядка успешно началась! Перенаправление...", 
                      title="Статус сессии", 
                      style="success", 
