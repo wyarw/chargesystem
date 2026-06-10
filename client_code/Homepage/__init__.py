@@ -113,3 +113,6 @@ class Homepage(HomepageTemplate):
     self.timer_1.interval = 0 # Гасим таймер при выходе
     from ..LogOutForm import LogOutForm
     open_form(LogOutForm())
+
+  def timer_1_tick(self, **event_args):
+    self.global_heartbeat_tick()
