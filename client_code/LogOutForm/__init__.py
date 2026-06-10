@@ -15,7 +15,7 @@ class LogOutForm(LogOutFormTemplate):
     self.seconds_left -= 1
 
     if self.seconds_left > 0:
-      self.status_label.text = f"Вы успешно вышли из системы. До встречи! Автоматический возврат через {self.seconds_left} сек..."
+      self.label_2.text = f"Вы успешно вышли из системы. До встречи! Автоматический возврат через {self.seconds_left} сек..."
     else:
       # Когда время вышло — полностью тушим таймер
       self.timer_1.interval = 0
