@@ -120,5 +120,6 @@ class Homepage(HomepageTemplate):
     from ..LogOutForm import LogOutForm
     open_form(LogOutForm())
 
+  @handle("timer_1", "tick")
   def timer_1_tick(self, **event_args):
     self.global_heartbeat_tick()
