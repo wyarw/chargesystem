@@ -6,13 +6,15 @@ components:
   layout_properties: {slot: default}
   name: data_grid_1
   properties:
+    auto_header: true
     columns:
     - {data_key: column_1, expand: false, id: JKSDUP, title: №, width: 90}
     - {data_key: column_2, expand: false, id: VJQQOR, title: Информация о зарядке, width: 275}
     - {data_key: column_3, expand: false, id: OJLQEN, title: Энергия, width: 298}
     - {data_key: column_4, id: HXAERC, title: Действие}
+    show_page_controls: true
   type: DataGrid
 container:
-  properties: {html: '@theme:standard-page.html'}
+  properties: {html: ''}
   type: HtmlTemplate
 is_package: true
