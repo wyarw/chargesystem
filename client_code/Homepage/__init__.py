@@ -52,7 +52,6 @@ class Homepage(HomepageTemplate):
       active_form = active_components[0]
 
       try:
-        # Проверяем строго наличие функций у открытой подформы
         if hasattr(active_form, 'refresh_stations'):
           active_form.refresh_stations()
 
@@ -116,7 +115,7 @@ class Homepage(HomepageTemplate):
 
   def button_1_click(self, **event_args):
     anvil.users.logout()
-    self.timer_1.interval = 0 # Гасим таймер при выходе
+    self.timer_1.interval = 0 
     from ..LogOutForm import LogOutForm
     open_form(LogOutForm())
 

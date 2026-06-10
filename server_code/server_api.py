@@ -86,6 +86,13 @@ def get_active_transactions():
       row['startTime'] = row['startTime'].strftime("%Y-%m-%d %H:%M")
       if row.get('transactionId'):
         row['transactionId'] = int(row['transactionId'])
+
+      user_record = app_tables.users.get(rfid=row['user_rfid'])
+      if user_record:
+        row['user_email'] = user_record['email']
+      else:
+        row['user_email'] = "Неизвестный аккаунт"
+
     return rows  
   return []
    
@@ -192,9 +199,18 @@ def get_statistic_for_current_user():
       "kwt": r['totalKwh']
     }
     if role == "Admin":
+      # Сохраняем исходный RFID
       item["user"] = r['user_identity']  
+
+      # ИСПРАВЛЕНО: Ищем email по сохраненному RFID в пользователях сайта
+      user_record = app_tables.users.get(rfid=r['user_identity'])
+      if user_record:
+        item["user_email"] = user_record['email']
+      else:
+        item["user_email"] = "Неизвестный аккаунт"
+
     stat.append(item)
-    
+
   return stat
 
 
