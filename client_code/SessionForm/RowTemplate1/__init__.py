@@ -1,10 +1,14 @@
 from ._anvil_designer import RowTemplate1Template
 from anvil import *
 import anvil.server
+import anvil.users
 
 class RowTemplate1(RowTemplate1Template):
   def __init__(self, **properties):
     self.init_components(**properties)
+
+    # 1. ИСПРАВЛЕНО: Достаем текстовые поля по их физическому порядку в таблице
+    all_labels = self.get_components()
 
     station = self.item.get('stationId', 'Неизвестно')
     connector = self.item.get('connectorId', 'Неизвестно')
@@ -16,16 +20,28 @@ class RowTemplate1(RowTemplate1Template):
     is_admin = current_user and current_user['role'] == 'Admin'
 
     if is_admin:
-      self.label_info.text = (
+      info_text = (
         f"Станция: {station} | Коннектор: {connector}\n"
         f"Водитель: {driver_email} ({rfid_code})\n"
         f"Начата: {time}"
       )
     else:
-      self.label_info.text = (
+      info_text = (
         f"Станция: {station} | Коннектор: {connector}\n"
         f"Начата: {time}"
       )
+
+    kwh_text = f"{self.item.get('totalKwh', 0)} кВт·ч"
+
+    # 2. ИСПРАВЛЕНО: Раскладываем текст строго по колонкам (1-я, 2-я, 3-я)
+    if len(all_labels) >= 1:
+      all_labels[0].text = "•"  # Колонка №
+
+    if len(all_labels) >= 2:
+      all_labels[1].text = info_text  # Колонка "Информация о зарядке"
+
+    if len(all_labels) >= 3:
+      all_labels[2].text = kwh_text  # Колонка "Энергия"
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
