@@ -11,6 +11,7 @@ class Statistic(StatisticTemplate):
 
   def refresh_statistic(self):
     try:
+      # ИСПРАВЛЕНО: Все строки внутри блока try сдвинуты вправо
       stat = anvil.server.call_s('get_statistic_for_current_user')
 
       numbers = [float(v['kwt']) for v in stat]
@@ -18,7 +19,24 @@ class Statistic(StatisticTemplate):
       self.sum = f"{total:.2f}" 
       self.label_1.text = f"Статистика за этот месяц. Итого: {self.sum} кВт."
 
-      self.repeating_panel_1.items = stat
+      # УПРАВЛЕНИЕ ВИДИМОСТЬЮ ТАБЛИЦ (Семафор верстки)
+      current_user = anvil.users.get_user()
+      is_admin = current_user and current_user['role'] == 'Admin'
+
+      if is_admin:
+        # Админ видит верхнюю таблицу (3 колонки), нижняя скрывается
+        self.data_grid_admin.visible = True
+        self.data_grid_user.visible = False
+
+        # Передаем данные в админскую панель
+        self.repeating_panel_1.items = stat
+      else:
+        # Пользователь видит нижнюю таблицу (2 колонки), админская скрывается
+        self.data_grid_admin.visible = False
+        self.data_grid_user.visible = True
+
+        # Передаем данные в пользовательскую панель
+        self.repeating_panel_2.items = stat
 
     except Exception as e:
       alert(f"Ошибка загрузки истории: {e}")
