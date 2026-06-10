@@ -38,7 +38,7 @@ class SessionForm(SessionFormTemplate):
       self.info_label.text = full_text
       self.stop_button.enabled = True
       
-      self.current_session_id = data_list[0]['id']
+      self.current_session_id = data_list[0]['transactionId']
       self.current_station_id = data_list[0]['stationId']
       
     except Exception as e:
