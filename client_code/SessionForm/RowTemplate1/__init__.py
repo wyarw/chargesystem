@@ -43,6 +43,23 @@ class RowTemplate1(RowTemplate1Template):
     if len(all_labels) >= 3:
       all_labels[2].text = kwh_text  # Колонка "Энергия"
 
+  def update_data(self, new_item):
+    """Метод бесшумного обновления данных без мерцания интерфейса"""
+    # Обновляем внутренний словарь данных строки
+    self.item = new_item
+
+    # Достаем текстовые поля ячеек
+    all_labels = self.get_components()
+
+    if len(all_labels) >= 3:
+      # Меняем строго текст в третьей колонке (Энергия)
+      kwh_text = f"{self.item.get('totalKwh', 0)} кВт·ч"
+
+      # Если текст изменился, обновляем его (это исключит даже микро-мерцание текста)
+      if all_labels[2].text != kwh_text:
+        all_labels[2].text = kwh_text
+
+  
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
     """Эта кнопка остановит СТРОГО ту сессию, напротив которой она нажата"""
