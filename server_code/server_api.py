@@ -62,7 +62,6 @@ def get_active_transactions():
 
   with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
     if role == "Admin":
-      # ИСПРАВЛЕНО: Добавлено поле t."transactionId" в выборку
       cur.execute('''
                   SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
                   FROM public."Transactions" t
@@ -70,7 +69,6 @@ def get_active_transactions():
                   WHERE t."isActive" = %s
                   ''', (True,))
     else:
-      # ИСПРАВЛЕНО: Добавлено поле t."transactionId" в выборку
       cur.execute('''
                   SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", %s AS "user_rfid"
                   FROM public."Transactions" t
@@ -86,7 +84,6 @@ def get_active_transactions():
     for row in rows:
       row['totalKwh'] = str(row["totalKwh"])
       row['startTime'] = row['startTime'].strftime("%Y-%m-%d %H:%M")
-      # Подстраховка: если вдруг в БД оно пришло как int, преобразуем в обычное число/строку для Anvil
       if row.get('transactionId'):
         row['transactionId'] = int(row['transactionId'])
     return rows  
@@ -104,7 +101,6 @@ def _current_user_role_and_id():
 def get_Stations_for_current_user():
   role, user_id, rfid = _current_user_role_and_id()
 
-  # 1. Получаем список разрешенных станций из внутренней базы Anvil
   if role == "Admin":
     rows = app_tables.anvilstations.search(admin=True)
   elif role == "VIP":
@@ -112,10 +108,8 @@ def get_Stations_for_current_user():
   else:
     rows = app_tables.anvilstations.search(user=True)
 
-  # 2. Запрашиваем реальные статусы из внешней базы PostgreSQL ядра CitrineOS
   connector_rows = get_connector_status()
 
-  # Словарь перевода статусов OCPP на русский язык
   status_translation = {
     "Available": "Доступен",
     "Preparing": "Подготовка",
@@ -125,7 +119,6 @@ def get_Stations_for_current_user():
     "Faulted": "Ошибка"
   }
 
-  # 3. Строим гибкую карту: { 'ИмяСтанции': [список словарей с реальными номерами и статусами разъемов] }
   connector_map = {}
   for row in connector_rows:
     sid = row['stationId']      
@@ -142,13 +135,10 @@ def get_Stations_for_current_user():
   for r in rows:
     sid = r['citrineid']   
 
-    # Получаем список реальных разъемов для этой станции
     station_connectors = connector_map.get(sid, [])
 
-    # Сортируем разъемы по возрастанию их номеров в базе
     station_connectors = sorted(station_connectors, key=lambda x: x['number'])
 
-    # Вытаскиваем первый и второй доступные разъемы
     c1_info = station_connectors[0] if len(station_connectors) > 0 else {"number": 1, "status": "Неизвестно"}
     c2_info = station_connectors[1] if len(station_connectors) > 1 else {"number": 2, "status": "Неизвестно"}
 
@@ -156,7 +146,6 @@ def get_Stations_for_current_user():
       "id": r['id'],
       "citrineid": r['citrineid'],
       "title": r['title'],
-      # СИНТАКСИС ИСПРАВЛЕН: Передаем чистую строку статуса напрямую
       "status1": c1_info['status'],  
       "status2": c2_info['status'],  
     })
@@ -171,7 +160,6 @@ def get_statistic_for_current_user():
   
   with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
     if role == "Admin":
-      # Админ видит ВСЕ транзакции за месяц и email (или RFID) тех, кто заряжался
       cur.execute('''
                   SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
                          t."createdAt" AS "startTime",
@@ -182,7 +170,6 @@ def get_statistic_for_current_user():
                   ORDER BY t."createdAt" DESC
                   ''')
     else:
-      # Обычный пользователь видит только свои
       cur.execute('''
                   SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
                          t."createdAt" AS "startTime",
@@ -204,9 +191,8 @@ def get_statistic_for_current_user():
       "data": r['startTime'].strftime("%Y-%m-%d %H:%M"),
       "kwt": r['totalKwh']
     }
-    # Если зашел админ, добавляем поле с инфой о пользователе для колонки в таблице
     if role == "Admin":
-      item["user"] = r['user_identity']  # Выведет RFID или Email в зависимости от связки БД
+      item["user"] = r['user_identity']  
     stat.append(item)
     
   return stat
@@ -227,7 +213,6 @@ def start_session_for_station(station_id,port_id):
 
 
   res = False
-  # Проверяем ответ
   try:
     data = resp.json()
     if isinstance(data, list) and len(data) > 0 and data[0].get("success") is True:
@@ -244,7 +229,6 @@ def stop_session_for_station(station_id,trans_id):
     json={"transactionId": trans_id}, 
     headers=_headers())
   res = False
-  # Проверяем ответ
   try:
     data = resp.json()
     if isinstance(data, list) and len(data) > 0 and data[0].get("success") is True:
@@ -337,11 +321,9 @@ def my_image_classifier(img_file):
 
   if data:
     try:
-      # если внутри QR‑кода JSON
       parsed = json.loads(data)
       return parsed
     except json.JSONDecodeError:
-      # если там просто строка, вернём как есть
       return {"raw": data}
   else:
     return {"error": "QR not detected"}
