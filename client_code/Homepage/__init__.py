@@ -49,20 +49,20 @@ class Homepage(HomepageTemplate):
     active_components = self.content_panel.get_components()
 
     if active_components:
+      # ИСПРАВЛЕНО: Берем конкретную форму (первый элемент массива), а не сам массив!
       active_form = active_components[0]
 
       try:
-        if hasattr(active_form, 'refresh_stations'):
-          active_form.refresh_stations()
-
-        elif hasattr(active_form, 'refresh_session'):
+        if hasattr(active_form, 'refresh_session'):
           active_form.refresh_session()
+
+        elif hasattr(active_form, 'refresh_stations'):
+          active_form.refresh_stations()
 
         elif hasattr(active_form, 'refresh_statistic'):
           active_form.refresh_statistic()
 
       except Exception as e:
-        # Если подформа упала при обновлении, пишем ошибку в логи Docker
         print(f"[HEARTBEAT ERROR] Ошибка автообновления подформы: {e}")
 
 

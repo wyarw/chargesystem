@@ -19,17 +19,8 @@ class SessionForm(SessionFormTemplate):
       if isinstance(data_list, dict):
         data_list = [data_list]
 
-      # Получаем список уже отрисованных строк на экране
-      current_rows = self.session_repeating_panel.get_components()
-
-      # ИСПРАВЛЕНО: Если количество сессий совпадает, просто обновляем данные внутри строк без их перерисовки!
-      if len(current_rows) == len(data_list):
-        for idx, row_component in enumerate(current_rows):
-          # Передаем обновленный словарь данных в компонент строки
-          row_component.update_data(data_list[idx])
-      else:
-        # Если сессия только что началась или завершилась (количество изменилось) — перерисовываем один раз
-        self.session_repeating_panel.items = data_list
+      # Просто отдаем массив таблице
+      self.session_repeating_panel.items = data_list
 
     except Exception as e:
       print(f"Ошибка получения текущей сессии: {e}")
