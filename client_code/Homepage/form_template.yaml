@@ -16,7 +16,7 @@ components:
     type: Button
   - layout_properties: {grid_position: 'ZGFYRP,FEQVBV'}
     name: timer_1
-    properties: {interval: 2}
+    properties: {interval: 5}
     type: Timer
   - layout_properties: {grid_position: 'ZGFYRP,PEVLII QIVCRJ,HHQFGY'}
     name: user_label
