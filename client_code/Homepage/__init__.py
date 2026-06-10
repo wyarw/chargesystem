@@ -10,7 +10,7 @@ class Homepage(HomepageTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-    # 1. ИСПРАВЛЕНО: Включаем встроенный таймер на 2 секунды и вешаем обработчик
+    # Жестко запускаем глобальный таймер на 2 секунды для ВСЕХ
     self.timer_1.set_event_handler('tick', self.global_heartbeat_tick)
     self.timer_1.interval = 2
 
@@ -35,12 +35,14 @@ class Homepage(HomepageTemplate):
     self.user_label.text = f"Роль: {self.role}\nИмя: {self.username}"
 
     self.nav_repeating_panel.set_event_handler('x-click', self.nav_repeating_panel_click)
+
     if self.role == "Admin":
       self.load_content("AdminStationForm")
     else:
       self.load_content("start")
 
   def global_heartbeat_tick(self, **event_args):
+    """Каждые 2 секунды бесшумно дергает функции автообновления на 3 главных вкладках"""
     if self.is_loading:
       return
 
@@ -49,14 +51,15 @@ class Homepage(HomepageTemplate):
     if active_components:
       active_form = active_components[0]
 
-      if hasattr(active_form, 'refresh_session'):
-        active_form.refresh_session()
-
-      elif hasattr(active_form, 'refresh_stations'):
+      # Проверяем строго наличие функций у открытой подформы
+      if hasattr(active_form, 'refresh_stations'):
         active_form.refresh_stations()
 
-      elif hasattr(active_form, 'refresh_admin_stations'):
-        active_form.refresh_admin_stations()
+      elif hasattr(active_form, 'refresh_session'):
+        active_form.refresh_session()
+
+      elif hasattr(active_form, 'refresh_statistic'):
+        active_form.refresh_statistic()
 
   def nav_repeating_panel_click(self, item, **event_args):
     self.load_content(item["key"])
@@ -107,10 +110,6 @@ class Homepage(HomepageTemplate):
 
   def button_1_click(self, **event_args):
     anvil.users.logout()
-
-    # ИСПРАВЛЕНО: Перед полным уходом из приложения тушим глобальный таймер, 
-    # чтобы он не пытался опрашивать сервер из закрытого аккаунта
-    self.timer_1.interval = 0
-
+    self.timer_1.interval = 0 # Гасим таймер при выходе
     from ..LogOutForm import LogOutForm
     open_form(LogOutForm())
