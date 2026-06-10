@@ -1,13 +1,18 @@
 components:
-- data_bindings: []
-  layout_properties: {grid_position: 'UFGTXV,UOFDMO'}
-  name: info_label
-  properties: {}
-  type: Label
-- event_bindings: {click: stop_button_click}
-  layout_properties: {full_width_row: true, grid_position: 'HSQOPS,TLQXVU', row_background: 'theme:Error'}
-  name: stop_button
-  properties: {enabled: false, role: outlined, text: STOP}
-  type: Button
-container: {type: ColumnPanel}
+- components:
+  - name: session_repeating_panel
+    properties: {item_template: SessionForm.RowTemplate1}
+    type: RepeatingPanel
+  layout_properties: {slot: default}
+  name: data_grid_1
+  properties:
+    columns:
+    - {data_key: column_1, expand: false, id: JKSDUP, title: №, width: 90}
+    - {data_key: column_2, expand: false, id: VJQQOR, title: Информация о зарядке, width: 275}
+    - {data_key: column_3, expand: false, id: OJLQEN, title: Энергия, width: 298}
+    - {data_key: column_4, id: HXAERC, title: Действие}
+  type: DataGrid
+container:
+  properties: {html: '@theme:standard-page.html'}
+  type: HtmlTemplate
 is_package: true
