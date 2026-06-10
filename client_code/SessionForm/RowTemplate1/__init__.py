@@ -10,17 +10,26 @@ class RowTemplate1(RowTemplate1Template):
     station = self.item.get('stationId', 'Неизвестно')
     connector = self.item.get('connectorId', 'Неизвестно')
     time = self.item.get('startTime', '')
+    rfid_code = self.item.get('user_rfid', 'Не указан')
+    driver_email = self.item.get('user_email', 'Не указан') 
 
-    # ИСПРАВЛЕНО под ваши имена со скриншота:
-    # label_1 — это колонка "№"
-    self.label_1.text = "Сессия"
+    # Проверяем роль текущего пользователя
+    current_user = anvil.users.get_user()
+    is_admin = current_user and current_user['role'] == 'Admin'
 
-    # label_2 — это колонка "Информация о зарядке"
-    self.label_2.text = f"Станция: {station}\nКоннектор: {connector}\nНачата: {time}"
-
-    # label_3 — это колонка "Энергия"
-    kwh = self.item.get('totalKwh')
-    self.label_3.text = f"{kwh if kwh is not None else 0} кВт·ч"
+    if is_admin:
+      # Админ видит полную картину: Станцию, Коннектор, Email и RFID в скобках
+      self.label_info.text = (
+        f"Станция: {station} | Коннектор: {connector}\n"
+        f"Водитель: {driver_email} ({rfid_code})\n"
+        f"Начата: {time}"
+      )
+    else:
+      # Обычный пользователь видит только сухую техническую инфу своей зарядки
+      self.label_info.text = (
+        f"Станция: {station} | Коннектор: {connector}\n"
+        f"Начата: {time}"
+      )
 
   # ИСПРАВЛЕНО под ваше имя кнопки со скриншота (button_1)
   @handle("button_1", "click")
