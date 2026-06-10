@@ -1,7 +1,8 @@
 components:
 - components:
-  - name: session_repeating_panel
-    properties: {item_template: SessionForm.RowTemplate1}
+  - layout_properties: {}
+    name: session_repeating_panel
+    properties: {background: '', item_template: SessionForm.RowTemplate1}
     type: RepeatingPanel
   layout_properties: {slot: default}
   name: data_grid_1

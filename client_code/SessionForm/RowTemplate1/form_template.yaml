@@ -13,9 +13,9 @@ components:
   type: Label
 - layout_properties: {column: HXAERC}
   name: button_1
-  properties: {text: STOP}
+  properties: {background: 'theme:Error', role: null, text: STOP}
   type: Button
 container:
-  properties: {align: left}
+  properties: {align: left, background: '', role: null}
   type: DataRowPanel
 is_package: true
