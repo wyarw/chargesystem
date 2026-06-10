@@ -40,29 +40,21 @@ class Homepage(HomepageTemplate):
     else:
       self.load_content("start")
 
-  # 2. ИСПРАВЛЕНО: Добавлен метод глобального сердцебиения
   def global_heartbeat_tick(self, **event_args):
-    """Каждые 2 секунды проверяет активный компонент в панели и обновляет данные"""
-    # Если мы прямо сейчас загружаем новый экран, пропускаем тик, чтобы не мешать
     if self.is_loading:
       return
 
-    # Достаем список компонентов, лежащих внутри content_panel
     active_components = self.content_panel.get_components()
 
     if active_components:
-      # Наша текущая открытая форма (всегда первая в списке)
       active_form = active_components[0]
 
-      # Если открыта SessionForm — вызываем обновление сессии
       if hasattr(active_form, 'refresh_session'):
         active_form.refresh_session()
 
-      # Если открыта StationsForm — вызываем её обновление (проверьте имя функции в StationsForm)
       elif hasattr(active_form, 'refresh_stations'):
         active_form.refresh_stations()
 
-      # Если это админская панель станций — тоже дергаем обновление, если функция там есть
       elif hasattr(active_form, 'refresh_admin_stations'):
         active_form.refresh_admin_stations()
 
