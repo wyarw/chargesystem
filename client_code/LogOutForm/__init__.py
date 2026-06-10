@@ -13,7 +13,7 @@ class LogOutForm(LogOutFormTemplate):
     self.seconds_left -= 1
 
     if self.seconds_left > 0:
-      self.label_2.text = f"Автоматический возврат через {self.seconds_left} сек..."
+      self.label_2.text = f" Автоматический возврат на экран авторизации через {self.seconds_left} сек..."
     else:
       self.timer_1.interval = 0
 
