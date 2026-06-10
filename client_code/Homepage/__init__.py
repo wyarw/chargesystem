@@ -51,15 +51,21 @@ class Homepage(HomepageTemplate):
     if active_components:
       active_form = active_components[0]
 
-      # Проверяем строго наличие функций у открытой подформы
-      if hasattr(active_form, 'refresh_stations'):
-        active_form.refresh_stations()
+      try:
+        # Проверяем строго наличие функций у открытой подформы
+        if hasattr(active_form, 'refresh_stations'):
+          active_form.refresh_stations()
 
-      elif hasattr(active_form, 'refresh_session'):
-        active_form.refresh_session()
+        elif hasattr(active_form, 'refresh_session'):
+          active_form.refresh_session()
 
-      elif hasattr(active_form, 'refresh_statistic'):
-        active_form.refresh_statistic()
+        elif hasattr(active_form, 'refresh_statistic'):
+          active_form.refresh_statistic()
+
+      except Exception as e:
+        # Если подформа упала при обновлении, пишем ошибку в логи Docker
+        print(f"[HEARTBEAT ERROR] Ошибка автообновления подформы: {e}")
+
 
   def nav_repeating_panel_click(self, item, **event_args):
     self.load_content(item["key"])
