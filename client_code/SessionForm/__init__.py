@@ -9,6 +9,7 @@ class SessionForm(SessionFormTemplate):
 
   def refresh_session(self):
     try:
+      # Запрашиваем активные транзакции бесшумно
       data_list = anvil.server.call_s('get_active_transactions')
 
       if not data_list:
@@ -18,7 +19,8 @@ class SessionForm(SessionFormTemplate):
       if isinstance(data_list, dict):
         data_list = [data_list]
 
+      # ИСПРАВЛЕНО: Просто отдаем массив таблице, без лишних опасных get()
       self.session_repeating_panel.items = data_list
 
     except Exception as e:
-      print(f"Ошибка получения сессий: {e}")
+      print(f"Ошибка получения текущей сессии: {e}")
