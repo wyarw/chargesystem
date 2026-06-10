@@ -11,7 +11,7 @@ class Statistic(StatisticTemplate):
 
   def refresh_statistic(self):
     try:
-      stat = anvil.server.call('get_statistic_for_current_user')
+      stat = anvil.server.call_s('get_statistic_for_current_user')
 
       numbers = [float(v['kwt']) for v in stat]
       total = sum(numbers)

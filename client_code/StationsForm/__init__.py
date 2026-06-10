@@ -15,7 +15,7 @@ class StationsForm(StationsFormTemplate):
 
   def refresh_stations(self):
     try:
-      stations = anvil.server.call('get_Stations_for_current_user')
+      stations = anvil.server.call_s('get_Stations_for_current_user')
       self.stations_repeating_panel.items = stations
     except Exception as e:
       alert(f"Ошибка загрузки станций: {e}")

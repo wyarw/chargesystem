@@ -14,7 +14,7 @@ class SessionForm(SessionFormTemplate):
 
   def refresh_session(self):
     try:
-      data_list = anvil.server.call('get_active_transactions')
+      data_list = anvil.server.call_s('get_active_transactions')
 
       if not data_list:
         self.info_label.text = "Активных сессий нет"
