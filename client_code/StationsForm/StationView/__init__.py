@@ -18,26 +18,41 @@ class StationView(StationViewTemplate):
   def start_button_click(self, **event_args):
     try:
       station_copy = dict(self.item)
-      resp = anvil.server.call('start_session_for_station',  station_copy['id'], 1)
+      resp = anvil.server.call('start_session_for_station', station_copy['id'], 1)
+
       if resp:
-        alert("Сессия начата")
-        anvil.open_form('Homepage')
+        # 1. ИСПРАВЛЕНО: Бесшумное уведомление вместо навязчивого alert()
+        Notification("Зарядка успешно началась! Перенаправление...", 
+                     title="Статус сессии", 
+                     style="success", 
+                     timeout=2).show()
+
+        # 2. ИСПРАВЛЕНО: Автоматический бесшовный переход на вкладку "Текущая сессия"
+        main_homepage = get_open_form()
+        if hasattr(main_homepage, 'load_content'):
+          main_homepage.load_content("session")
       else:
-        alert("Ошибка начала сессии")
+        alert("Ошибка начала сессии. Станция отклонила запрос.")
     except Exception as e:
       alert(f"Не удалось начать зарядку: {e}")
-    pass
+
 
   def start_button_copy_click(self, **event_args):
-    """This method is called when the button is clicked"""
     try:
       station_copy = dict(self.item)
-      resp = anvil.server.call('start_session_for_station',  station_copy['id'], 2)
+      resp = anvil.server.call('start_session_for_station', station_copy['id'], 2)
+
       if resp:
-        alert("Сессия начата")
-        anvil.open_form('Homepage')
+        # То же самое для второго коннектора
+        Notification("Зарядка успешно началась! Перенаправление...", 
+                     title="Статус сессии", 
+                     style="success", 
+                     timeout=2).show()
+
+        main_homepage = get_open_form()
+        if hasattr(main_homepage, 'load_content'):
+          main_homepage.load_content("session")
       else:
-        alert("Ошибка начала сессии")
+        alert("Ошибка начала сессии. Станция отклонила запрос.")
     except Exception as e:
       alert(f"Не удалось начать зарядку: {e}")
-    pass
