@@ -59,25 +59,25 @@ def get_rfid_history(rfid):
 def get_active_transactions():
   role, user_id, rfid = _current_user_role_and_id()
   conn = connect()
-  
+
   with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
     if role == "Admin":
-      
+      # ИСПРАВЛЕНО: Добавлено поле t."transactionId" в выборку
       cur.execute('''
-                  SELECT t.id, t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
+                  SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
                   FROM public."Transactions" t
                   JOIN public."Authorizations" a ON t."authorizationId" = a.id
                   WHERE t."isActive" = %s
                   ''', (True,))
     else:
-      
+      # ИСПРАВЛЕНО: Добавлено поле t."transactionId" в выборку
       cur.execute('''
-                  SELECT t.id, t."totalKwh", t."stationId", t."startTime", t."connectorId", %s AS "user_rfid"
+                  SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", %s AS "user_rfid"
                   FROM public."Transactions" t
                   JOIN public."Authorizations" a ON t."authorizationId" = a.id
                   WHERE a."idToken" = %s AND t."isActive" = %s
                   ''', (rfid, rfid, True))
-                  
+
     rows = cur.fetchall()
     cur.close()
     conn.close()
@@ -86,6 +86,9 @@ def get_active_transactions():
     for row in rows:
       row['totalKwh'] = str(row["totalKwh"])
       row['startTime'] = row['startTime'].strftime("%Y-%m-%d %H:%M")
+      # Подстраховка: если вдруг в БД оно пришло как int, преобразуем в обычное число/строку для Anvil
+      if row.get('transactionId'):
+        row['transactionId'] = int(row['transactionId'])
     return rows  
   return []
    

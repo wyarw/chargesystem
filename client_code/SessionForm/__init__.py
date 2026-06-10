@@ -38,12 +38,13 @@ class SessionForm(SessionFormTemplate):
       self.info_label.text = full_text
       self.stop_button.enabled = True
 
-      # Забираем первую активную сессию
+      # Берем первую сессию из списка
       active_session = data_list[0]
 
-      # Подстраховка: берем transactionId (24). Если он пустой, берем id (87), чтобы кнопка сработала
-      self.current_session_id = active_session.get('transactionId') or active_session.get('id')
+      # Записываем строго transactionId (24). 
+      self.current_session_id = active_session.get('transactionId')
       self.current_station_id = active_session.get('stationId')
+
 
     except Exception as e:
       alert(f"Ошибка получения текущей сессии: {e}")
