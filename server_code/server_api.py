@@ -327,19 +327,3 @@ def get_current_month():
   return datetime.utcnow().strftime("%Y-%m")
 
 
-@anvil.server.callable
-def my_image_classifier(img_file):
-  img = Image.open(io.BytesIO(img_file.get_bytes()))
-  img = img.convert('RGB')
-  np_img = np.array(img)
-  detector = cv2.QRCodeDetector()
-  data, points, _ = detector.detectAndDecode(np_img)
-
-  if data:
-    try:
-      parsed = json.loads(data)
-      return parsed
-    except json.JSONDecodeError:
-      return {"raw": data}
-  else:
-    return {"error": "QR not detected"}
