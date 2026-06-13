@@ -29,5 +29,25 @@ components:
     - {data_key: data, id: JKSDUP, title: Дата}
     - {data_key: kwt, id: VJQQOR, title: кВт}
   type: DataGrid
+- layout_properties: {grid_position: 'TUVTGB,EEZJNF DQMDGS,TPPEPY'}
+  name: label_2
+  properties: {text: Дата начала отчета}
+  type: Label
+- layout_properties: {grid_position: 'TUVTGB,EEZJNF FWWCNY,SUKUDW'}
+  name: date_picker_start
+  properties: {}
+  type: DatePicker
+- layout_properties: {grid_position: 'TUVTGB,MAMJHU BZUFTB,KQUOQM'}
+  name: label_3
+  properties: {text: Дата окончания отчета}
+  type: Label
+- layout_properties: {grid_position: 'TUVTGB,MAMJHU WDDMTS,PBEYSN'}
+  name: date_picker_end
+  properties: {}
+  type: DatePicker
+- layout_properties: {grid_position: 'PYEGKK,OANVLW'}
+  name: btn_download_report
+  properties: {text: Скачать отчет по зарядкам (CSV)}
+  type: Button
 container: {type: ColumnPanel}
 is_package: true

@@ -7,11 +7,6 @@ components:
     role: null
     text: "Список станций. \nНачать зарядную сессию можно после перехода порта в состояние Подготовка."
   type: Label
-- event_bindings: {click: button_1_click}
-  layout_properties: {grid_position: 'FBHIPA,UPGDQS'}
-  name: button_1
-  properties: {background: 'theme:Dark Overlay 2', text: Scan QR, visible: true}
-  type: Button
 - layout_properties: {grid_position: 'VOPCWR,HURMBO'}
   name: stations_repeating_panel
   properties: {item_template: StationsForm.StationView}

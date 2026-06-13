@@ -20,11 +20,5 @@ class StationsForm(StationsFormTemplate):
     except Exception as e:
       alert(f"Ошибка загрузки станций: {e}")
 
-  def button_1_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    c = FileLoader(file_types='camera,image/*')
-    if c.file != None:
-      rez = anvil.server.call('my_image_classifier', c.file)
-      alert(rez)
 
     
