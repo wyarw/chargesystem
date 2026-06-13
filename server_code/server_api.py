@@ -363,16 +363,11 @@ def get_current_month():
   from datetime import datetime
   return datetime.utcnow().strftime("%Y-%m")
 
-@anvil.server.background_task
+@anvil.server.callable # ИСПРАВЛЕНО: Сделали функцию обычной вызываемой, а не фоновой
 def auto_cron_send_data_to_1c():
-  """
-  Автономная фоновая задача ИС.
-  Раз в месяц автоматически собирает закрытые транзакции за прошлый месяц,
-  связывает их с кадрами из Anvil и отправляет JSON-пакет в 1С.
-  """
+  """Автоматическая отправка данных в 1С (вызывается внешним Linux-cron)"""
   import json
   import requests
-  from datetime import datetime, timedelta
 
   # 1. Технологические константы интеграции с 1С (задаются при внедрении на фирме)
   URL_1C_API = "http://company.local"
