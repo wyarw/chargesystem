@@ -290,31 +290,22 @@ def get_monthly_statistics(month):
 
 @anvil.server.callable
 def export_admin_report_csv(start_date_str, end_date_str):
-  """
-  Универсальная выгрузка для Админа за любой отрезок времени.
-  Принимает даты строками из интерфейса, например: '2026-06-01' и '2026-06-15'
-  """
-  # 1. Двухконтурная защита (Вызывает твою функцию проверки прав)
   role, user_id, rfid = _current_user_role_and_id()
   if role != "Admin":
     raise Exception("Доступ запрещён: требуется роль Администратора")
 
-  # 2. Формируем карту RFID -> Email из локальной таблицы пользователей Anvil
   users_rows = app_tables.users.search()
   rfid_to_user_map = {r['rfid']: r['email'] for r in users_rows if r['rfid']}
 
-  # 3. Подключаемся к внешней PostgreSQL CitrineOS
   import csv, io
   output = io.StringIO()
   writer = csv.writer(output)
 
-  # Записываем шапку CSV-файла
   writer.writerow(["ID Транзакции", "ID Станции", "Разъем", "Потреблено (кВтч)", "Дата завершения", "Email Сотрудника"])
 
   conn = connect()
   try:
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-      # ВАЖНО: Используем t."createdAt" вместо startTime, так как это реальное поле таблицы CitrineOS
       cur.execute('''
                   SELECT t.id AS "internal_id", 
                          t."transactionId" AS "ocpp_id",
@@ -337,12 +328,10 @@ def export_admin_report_csv(start_date_str, end_date_str):
   finally:
     conn.close()
 
-  # 4. Проходим в цикле по транзакциям и "обогащаем" их данными из Anvil
   for trans in transactions:
     rfid = trans['rfid']
     user_email = rfid_to_user_map.get(rfid, f"Неизвестный RFID ({rfid})")
 
-    # Переводим ватт-часы в киловатт-часы и округляем до сотых
     kwh_rounded = round(trans['consumed_wh'] / 1000, 2)
 
     writer.writerow([
@@ -362,85 +351,3 @@ def export_admin_report_csv(start_date_str, end_date_str):
 def get_current_month():
   from datetime import datetime
   return datetime.utcnow().strftime("%Y-%m")
-
-@anvil.server.callable # ИСПРАВЛЕНО: Сделали функцию обычной вызываемой, а не фоновой
-def auto_cron_send_data_to_1c():
-  """Автоматическая отправка данных в 1С (вызывается внешним Linux-cron)"""
-  import json
-  import requests
-
-  # 1. Технологические константы интеграции с 1С (задаются при внедрении на фирме)
-  URL_1C_API = "http://company.local"
-  TOKEN_1C = "AnvilSecureToken123"
-
-  # 2. Автоматическое вычисление временных рамок ПРОШЛОГО месяца
-  # Процесс запускается 1-го числа (например, 1 июня), значит нам нужен весь май
-  today = datetime.utcnow()
-  first_day_current_month = today.replace(day=1)
-  last_day_prev_month = first_day_current_month - timedelta(days=1)
-  prev_month_str = last_day_prev_month.strftime("%Y-%m") # Получим строку вида '2026-05'
-
-  # 3. Извлечение кадрового реестра сотрудников из встроенных таблиц Anvil
-  users_rows = app_tables.users.search()
-  rfid_to_user_map = {r['rfid']: r['email'] for r in users_rows if r['rfid']}
-
-  # 4. Выборка закрытых сессий за отчетный период из PostgreSQL CitrineOS
-  conn = connect()
-  export_payload = []
-  try:
-    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-      cur.execute('''
-                  SELECT t.id AS "internal_id", 
-                         t."transactionId" AS "ocpp_id",
-                         t."stationId", 
-                         t."connectorId",
-                         (t."totalKwh" * 1000)::double precision AS "consumed_wh", 
-                         t."createdAt" AS "timestamp", 
-                         a."idToken" AS "rfid"
-                  FROM public."Transactions" t
-                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                  WHERE t."isActive" = %s 
-                  AND to_char(t."createdAt", 'YYYY-MM') = %s
-                  ORDER BY t."createdAt" ASC
-                  ''', (False, prev_month_str))
-      transactions = cur.fetchall()
-      cur.close()
-  except Exception as db_error:
-    # Если внешняя СУБД недоступна, пишем в лог сервера Anvil и аварийно завершаем таску
-    print(f"[1C_CRON_ERROR]: Ошибка подключения к CitrineOS: {db_error}")
-    return 
-  finally:
-    conn.close()
-
-  # Если зарядок в прошлом месяце вообще не происходило — завершаем работу, сеть не спамим
-  if not transactions:
-    print(f"[1C_CRON_INFO]: Транзакции за месяц {prev_month_str} отсутствуют.")
-    return 
-
-  # 5. Трансформация данных и сборка универсального JSON-пакета (ETL)
-  for trans in transactions:
-    rfid = trans['rfid']
-    user_email = rfid_to_user_map.get(rfid, f"Unknown_RFID_{rfid}")
-    kwh_rounded = round(trans['consumed_wh'] / 1000, 2)
-
-    export_payload.append({
-      "employee_email": user_email, # Для 1С это идентификатор физлица для списания ГСМ
-      "transaction_id": trans['ocpp_id'] or trans['internal_id'],
-      "station_id": trans['stationId'],
-      "connector_id": trans['connectorId'],
-      "energy_kwh": kwh_rounded,
-      "date_end": trans['timestamp'].strftime("%Y-%m-%d %H:%M:%S")
-    })
-
-  # 6. Инициирование межсистемного Push-запроса в 1С с Bearer-авторизацией
-  headers = {
-    "Content-Type": "application/json", 
-    "Authorization": f"Bearer {TOKEN_1C}"
-  }
-  try:
-    response = requests.post(URL_1C_API, json=export_payload, headers=headers, timeout=30)
-    # Записываем статус ответа 1С в лог для аудита
-    print(f"[1C_CRON_SUCCESS]: Данные за {prev_month_str} успешно отправлены. Статус 1С: {response.status_code}")
-  except requests.exceptions.RequestException as network_error:
-    print(f"[1C_CRON_ERROR]: Сетевой сбой отправки пакета в 1С: {network_error}")
-
