@@ -1,5 +1,6 @@
 from ._anvil_designer import ItemTemplateAdminTemplate
 from anvil import *
+import anvil.server
 
 class ItemTemplateAdmin(ItemTemplateAdminTemplate):
   def __init__(self, **properties):

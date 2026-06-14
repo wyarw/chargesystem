@@ -1,5 +1,6 @@
 from ._anvil_designer import ItemTemplateUserTemplate
 from anvil import *
+import anvil.server
 
 class ItemTemplateUser(ItemTemplateUserTemplate):
   def __init__(self, **properties):
