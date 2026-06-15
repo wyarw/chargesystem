@@ -200,7 +200,6 @@ def start_session_for_station(station_id, port_id):
   if not row:
     raise Exception("Станция не найдена")
 
-  # ЗАЩИТА: Проверяем, есть ли у пользователя права на запуск этой конкретной станции
   if role != "Admin":
     if role == "VIP" and not row['VIP']:
       raise Exception("Доступ запрещён: станция не предназначена для VIP-пользователей")
@@ -227,7 +226,7 @@ def start_session_for_station(station_id, port_id):
 def stop_session_for_station(station_id, trans_id):
   role, user_id, rfid = _current_user_role_and_id()
 
-  # ЗАЩИТА: Проверка владельца транзакции перед её остановкой
+  # ЗАЩИТА: Проверка владельца транзакции. Строки складываются безопасно без кавычек """
   if role != "Admin":
     conn = connect()
     try:
@@ -258,6 +257,7 @@ def stop_session_for_station(station_id, trans_id):
   except Exception:
     pass
   return res
+
 
 
 @anvil.server.callable
@@ -309,5 +309,5 @@ def export_admin_report_csv(start_date_str, end_date_str):
       kwh_rounded,
       trans('timestamp').strftime("%Y-%m-%d %H:%M:%S"),
       user_email])
-    file_name = f"report_{start_date_str}to{end_date_str}.csv"return 
-    anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)
+    file_name = f"report_{start_date_str}to{end_date_str}.csv"
+    return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)
