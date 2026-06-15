@@ -69,8 +69,9 @@ class SessionForm(SessionFormTemplate):
         self.linear_panel_1.add_component(btn_stop)
 
 
+  @handle("button_1", "click")
   def button_1_click(self, **event_args):
-    """Универсальный обработчик клика по динамической кнопке СТОП"""
+    """Универсальный обработчик клика по динамической кнопке СТОП, адаптированный под смартфоны"""
     sender = event_args.get('sender')
     if not sender:
       return
@@ -78,12 +79,19 @@ class SessionForm(SessionFormTemplate):
     station_id = sender.tag.station_id
     trans_id = sender.tag.trans_id
 
-    user_confirmed = confirm(
+    main_homepage = get_open_form()
+    if hasattr(main_homepage, 'timer_1'):
+      main_homepage.timer_1.interval = 0
+
+    user_confirmed = alert(
       text=f"Вы действительно хотите принудительно остановить текущую зарядную сессию?",
       title="Предупреждение об остановке",
       large=False,
       buttons=[("Да, остановить", True), ("Отмена", False)]
     )
+
+    if hasattr(main_homepage, 'timer_1'):
+      main_homepage.timer_1.interval = 2
 
     if not user_confirmed:
       return 
@@ -103,3 +111,4 @@ class SessionForm(SessionFormTemplate):
     finally:
       sender.text = "СТОП"
       sender.enabled = True
+
