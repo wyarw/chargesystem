@@ -254,10 +254,22 @@ def stop_session_for_station(station_id, trans_id):
   res = False
   try:
     data = resp.json()
-    if isinstance(data, list) and len(data) > 0 and data.get("success") is True:
-      res = True
+
+    # Если API вернуло список (как было заложено изначально)
+    if isinstance(data, list) and len(data) > 0:
+      # Проверяем первый элемент списка, поддерживая и булево значение, и строку "true"
+      first_item = data[0]
+      if first_item.get("success") is True or str(first_item.get("success")).lower() == "true":
+        res = True
+
+    # Если API вернуло обычный словарь (объект)
+    elif isinstance(data, dict):
+      if data.get("success") is True or str(data.get("success")).lower() == "true":
+        res = True
+
   except Exception:
     pass
+
   return res
 
 
