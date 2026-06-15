@@ -8,53 +8,58 @@ import psycopg2
 import psycopg2.extras
 import io
 import json
+import csv
 
 CITRINEOS_API = "http://ocpp-core:8080"
 
 
 def connect():
-  connection = psycopg2.connect(dbname="citrine",
-                                host="ocpp-db",
-                                user="citrine",
-                                password="citrine")
-  return connection
+  return psycopg2.connect(
+    dbname="citrine",
+    host="ocpp-db",
+    user="citrine",
+    password="citrine"
+  )
+
 
 def _headers():
   return {"accept" : "application/json", "Content-Type": "application/json"}
 
+
 def get_connector_status():
   conn = connect()
-  with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-    cur.execute('SELECT "stationId", "connectorId", "status" FROM public."Connectors"')
-    rez = cur.fetchall()
-    cur.close()
+  try:
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+      cur.execute('SELECT "stationId", "connectorId", "status" FROM public."Connectors"')
+      return cur.fetchall()
+  finally:
     conn.close()
-    return rez
-   
+
 
 @anvil.server.callable
 def get_active_transactions():
   role, user_id, rfid = _current_user_role_and_id()
   conn = connect()
+  rows = []
 
-  with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-    if role == "Admin":
-      cur.execute('''
-                  SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
-                  FROM public."Transactions" t
-                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                  WHERE t."isActive" = %s
-                  ''', (True,))
-    else:
-      cur.execute('''
-                  SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", %s AS "user_rfid"
-                  FROM public."Transactions" t
-                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                  WHERE a."idToken" = %s AND t."isActive" = %s
-                  ''', (rfid, rfid, True))
-
-    rows = cur.fetchall()
-    cur.close()
+  try:
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+      if role == "Admin":
+        cur.execute('''
+                    SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE t."isActive" = %s
+                    ''', (True,))
+      else:
+        cur.execute('''
+                    SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE a."idToken" = %s AND t."isActive" = %s
+                    ''', (rfid, True))
+      rows = cur.fetchall()
+  finally:
     conn.close()
 
   if rows:
@@ -69,10 +74,9 @@ def get_active_transactions():
         row['user_email'] = user_record['email']
       else:
         row['user_email'] = "Неизвестный аккаунт"
-
     return rows  
   return []
-   
+
 
 @anvil.server.callable
 def _current_user_role_and_id():
@@ -80,6 +84,7 @@ def _current_user_role_and_id():
   if not user:
     raise Exception("Пользователь не авторизован")
   return user['role'], user['email'], user['rfid']
+
 
 @anvil.server.callable
 def get_Stations_for_current_user():
@@ -118,9 +123,7 @@ def get_Stations_for_current_user():
   anvilstations = []
   for r in rows:
     sid = r['citrineid']   
-
     station_connectors = connector_map.get(sid, [])
-
     station_connectors = sorted(station_connectors, key=lambda x: x['number'])
 
     c1_info = station_connectors[0] if len(station_connectors) > 0 else {"number": 1, "status": "Неизвестно"}
@@ -133,7 +136,6 @@ def get_Stations_for_current_user():
       "status1": c1_info['status'],  
       "status2": c2_info['status'],  
     })
-
   return anvilstations
 
 
@@ -141,32 +143,33 @@ def get_Stations_for_current_user():
 def get_statistic_for_current_user():
   role, user_id, rfid = _current_user_role_and_id()
   conn = connect()
-  
-  with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-    if role == "Admin":
-      cur.execute('''
-                  SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
-                         t."createdAt" AS "startTime",
-                         a."idToken" AS "user_identity"
-                  FROM public."Transactions" t
-                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                  WHERE t."createdAt" >= date_trunc('month', current_date)
-                  ORDER BY t."createdAt" DESC
-                  ''')
-    else:
-      cur.execute('''
-                  SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
-                         t."createdAt" AS "startTime",
-                         %s AS "user_identity"
-                  FROM public."Transactions" t
-                  JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                  WHERE a."idToken" = %s
-                  AND t."createdAt" >= date_trunc('month', current_date)
-                  ORDER BY t."createdAt" DESC
-                  ''', (user_id, rfid))
-                  
-    rows = cur.fetchall()
-    cur.close()
+  rows = []
+
+  try:
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+      if role == "Admin":
+        cur.execute('''
+                    SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
+                           t."createdAt" AS "startTime",
+                           a."idToken" AS "user_identity"
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE t."createdAt" >= date_trunc('month', current_date)
+                    ORDER BY t."createdAt" DESC
+                    ''')
+      else:
+        cur.execute('''
+                    SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
+                           t."createdAt" AS "startTime",
+                           a."idToken" AS "user_identity"
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE a."idToken" = %s
+                    AND t."createdAt" >= date_trunc('month', current_date)
+                    ORDER BY t."createdAt" DESC
+                    ''', (rfid,))
+      rows = cur.fetchall()
+  finally:
     conn.close()
 
   stat = []
@@ -175,33 +178,36 @@ def get_statistic_for_current_user():
       "data": r['startTime'].strftime("%Y-%m-%d %H:%M"),
       "kwt": r['totalKwh']
     }
-    if role == "Admin":
-      # Сохраняем исходный RFID
-      item["user"] = r['user_identity']  
 
-      # ИСПРАВЛЕНО: Ищем email по сохраненному RFID в пользователях сайта
+    if role == "Admin":
+      item["user"] = r['user_identity']  
       user_record = app_tables.users.get(rfid=r['user_identity'])
-      if user_record:
-        item["user_email"] = user_record['email']
-      else:
-        item["user_email"] = "Неизвестный аккаунт"
+      item["user_email"] = user_record['email'] if user_record else "Неизвестный аккаунт"
+    else:
+      item["user_email"] = user_id  
 
     stat.append(item)
-
   return stat
 
 
 @anvil.server.callable
-def start_session_for_station(station_id,port_id):
+def start_session_for_station(station_id, port_id):
   role, user_id, rfid = _current_user_role_and_id()
   row = app_tables.anvilstations.get(id=station_id)
   if not row:
     raise Exception("Станция не найдена")
 
+  # ИСПРАВЛЕНО (ЗАЩИТА): Проверяем, есть ли у пользователя права на запуск этой станции
+  if role != "Admin":
+    if role == "VIP" and not row['VIP']:
+      raise Exception("Доступ запрещён: станция не предназначена для VIP")
+    elif role != "VIP" and not row['user']:
+      raise Exception("Доступ запрещён: у вас нет прав на использование этой станции")
+
   citrineid = row['citrineid']
   resp = requests.post(
     f"{CITRINEOS_API}/ocpp/1.6/evdriver/remoteStartTransaction?identifier={citrineid}&tenantId=1", 
-    json={"connectorId": port_id, "idTag":rfid}, 
+    json={"connectorId": port_id, "idTag": rfid}, 
     headers=_headers())
 
   res = False
@@ -209,24 +215,43 @@ def start_session_for_station(station_id,port_id):
     data = resp.json()
     if isinstance(data, list) and len(data) > 0 and data[0].get("success") is True:
       res = True
-  except Exception as e:
+  except Exception:
     pass
   return res
 
 
 @anvil.server.callable
-def stop_session_for_station(station_id,trans_id):
+def stop_session_for_station(station_id, trans_id):
+  role, user_id, rfid = _current_user_role_and_id()
+
+  # ИСПРАВЛЕНО (ЗАЩИТА): Проверка владельца транзакции перед остановкой
+  if role != "Admin":
+    conn = connect()
+    try:
+      with conn.cursor() as cur:
+        cur.execute('''
+                    SELECT 1 
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE (t."transactionId" = %s OR t.id = %s) AND a."idToken" = %s AND t."isActive" = %s
+                    ''', (trans_id, trans_id, rfid, True))
+        has_access = cur.fetchone()
+        if not has_access:
+          raise Exception("Доступ запрещён: вы можете останавливать только свои сессии зарядки")
+    finally:
+      conn.close()
+
   resp = requests.post(
     f"{CITRINEOS_API}/ocpp/1.6/evdriver/remoteStopTransaction?identifier={station_id}&tenantId=1", 
     json={"transactionId": trans_id}, 
     headers=_headers())
-  
+
   res = False
   try:
     data = resp.json()
     if isinstance(data, list) and len(data) > 0 and data[0].get("success") is True:
       res = True
-  except Exception as e:
+  except Exception:
     pass
   return res
 
@@ -240,10 +265,8 @@ def export_admin_report_csv(start_date_str, end_date_str):
   users_rows = app_tables.users.search()
   rfid_to_user_map = {r['rfid']: r['email'] for r in users_rows if r['rfid']}
 
-  import csv, io
   output = io.StringIO()
   writer = csv.writer(output)
-
   writer.writerow(["ID Транзакции", "ID Станции", "Разъем", "Потреблено (кВтч)", "Дата завершения", "Email Сотрудника"])
 
   conn = connect()
@@ -265,27 +288,22 @@ def export_admin_report_csv(start_date_str, end_date_str):
                   ORDER BY t."createdAt" ASC
                   ''', (False, start_date_str, end_date_str))
       transactions = cur.fetchall()
-      cur.close()
   except Exception as e:
     raise Exception(f"Ошибка при обращении к CitrineOS: {str(e)}")
   finally:
     conn.close()
 
   for trans in transactions:
-    rfid = trans['rfid']
-    user_email = rfid_to_user_map.get(rfid, f"Неизвестный RFID ({rfid})")
-
+    rfid_token = trans['rfid']
+    user_email = rfid_to_user_map.get(rfid_token, f"Неизвестный RFID ({rfid_token})")
     kwh_rounded = round(trans['consumed_wh'] / 1000, 2)
 
     writer.writerow([
       trans['ocpp_id'] or trans['internal_id'],
-      trans['stationId'],
-      trans['connectorId'],
+      trans('stationId'),
+      trans('connectorId'),
       kwh_rounded,
-      trans['timestamp'].strftime("%Y-%m-%d %H:%M:%S"),
-      user_email
-    ])
-
-  file_name = f"report_{start_date_str}_to_{end_date_str}.csv"
-  return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)
-
+      trans('timestamp').strftime("%Y-%m-%d %H:%M:%S"),
+      user_email])
+    file_name = f"report_{start_date_str}to{end_date_str}.csv"return 
+    anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)
