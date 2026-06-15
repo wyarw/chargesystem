@@ -12,8 +12,10 @@ components:
     - {data_key: column_1, expand: false, id: JKSDUP, title: №, width: 90}
     - {data_key: column_2, expand: false, id: VJQQOR, title: Информация о зарядке, width: 275}
     - {data_key: column_3, expand: false, id: OJLQEN, title: Энергия, width: 298}
-    - {data_key: column_4, id: HXAERC, title: Действие}
+    - {data_key: column_4, expand: false, id: HXAERC, title: Действие, width: 666}
+    margin: [null, '0', null, null]
     show_page_controls: true
+    wrap_on: mobile
   type: DataGrid
 container:
   properties: {html: ''}

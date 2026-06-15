@@ -36,6 +36,7 @@ components:
     - {data_key: data, expand: false, id: JKSDUP, title: Дата, width: 320}
     - {data_key: kwt, expand: false, id: VJQQOR, title: кВт, width: 328}
     - {data_key: user, expand: false, id: OJLQEN, title: Пользователь, width: 320}
+    wrap_on: mobile
   type: DataGrid
 - components:
   - layout_properties: {}
@@ -48,6 +49,7 @@ components:
     columns:
     - {data_key: data, id: JKSDUP, title: Дата}
     - {data_key: kwt, id: VJQQOR, title: кВт}
+    wrap_on: mobile
   type: DataGrid
 container: {type: ColumnPanel}
 is_package: true
