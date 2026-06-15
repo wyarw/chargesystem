@@ -84,15 +84,29 @@ class SessionForm(SessionFormTemplate):
     if not sender:
       return
 
+    # Достаем ID для серверного вызова
     station_id = sender.tag.station_id
     trans_id = sender.tag.trans_id
+
+    # ДОБАВЛЕНО (ИНФО ДЛЯ ОКНА): Извлекаем человекочитаемые данные из тега
+    # Если в теге сохранен весь объект строки, берем из него, либо используем безопасный дефолт
+    station_name = getattr(sender.tag, 'stationId', station_id)
+    connector_num = getattr(sender.tag, 'connectorId', '?')
 
     main_homepage = get_open_form()
     if hasattr(main_homepage, 'timer_1'):
       main_homepage.timer_1.interval = 0
 
+    # ИСПРАВЛЕНО: Динамический текст с указанием конкретной станции и коннектора
+    confirm_text = (
+      f"Вы действительно хотите принудительно остановить текущую зарядную сессию?\n\n"
+      f"Станция: {station_name}\n"
+      f"Коннектор: {connector_num}"
+    )
+
+    # ИСПРАВЛЕНО: Заменен параметр text= на контентный content= (в Anvil alert принимает content)
     user_confirmed = alert(
-      text=f"Вы действительно хотите принудительно остановить текущую зарядную сессию?",
+      content=confirm_text,
       title="Предупреждение об остановке",
       large=False,
       buttons=[("Да, остановить", True), ("Отмена", False)]
@@ -119,4 +133,5 @@ class SessionForm(SessionFormTemplate):
     finally:
       sender.text = "СТОП"
       sender.enabled = True
+
 

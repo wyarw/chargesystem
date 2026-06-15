@@ -50,14 +50,16 @@ def get_active_transactions():
                     FROM public."Transactions" t
                     JOIN public."Authorizations" a ON t."authorizationId" = a.id
                     WHERE t."isActive" = %s
-                    ''', (True,))
+                    ORDER BY t.id ASC
+                    ''', (True,)) # ДОБАВЛЕНА СОРТИРОВКА ДЛЯ АДМИНА
       else:
         cur.execute('''
                     SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
                     FROM public."Transactions" t
                     JOIN public."Authorizations" a ON t."authorizationId" = a.id
                     WHERE a."idToken" = %s AND t."isActive" = %s
-                    ''', (rfid, True))
+                    ORDER BY t.id ASC
+                    ''', (rfid, True)) # ДОБАВЛЕНА СОРТИРОВКА ДЛЯ ЮЗЕРА
       rows = cur.fetchall()
   finally:
     conn.close()
@@ -76,6 +78,7 @@ def get_active_transactions():
         row['user_email'] = "Неизвестный аккаунт"
     return rows  
   return []
+
 
 
 @anvil.server.callable
