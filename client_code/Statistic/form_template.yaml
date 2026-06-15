@@ -22,7 +22,7 @@ components:
   type: DatePicker
 - layout_properties: {grid_position: 'FGAOOV,LZVTYH'}
   name: btn_download_report
-  properties: {text: Скачать отчет по зарядкам (CSV)}
+  properties: {role: filled, text: Скачать отчет по зарядкам (CSV)}
   type: Button
 - components:
   - layout_properties: {}

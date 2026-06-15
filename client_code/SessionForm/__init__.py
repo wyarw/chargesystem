@@ -41,22 +41,23 @@ class SessionForm(SessionFormTemplate):
       else:
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
 
-      # Создаем текстовый лейбл динамически с правильным свойством переноса слов
       lbl_info = Label(text=info_text)
       self.card_1.add_component(lbl_info)
 
-      # Создаем кнопку СТОП динамически для конкретной сессии
-      btn_stop = Button(text="СТОП", align="center")
+      btn_stop = Button(
+        text="СТОП", 
+        align="center", 
+        background="theme:Error", 
+        foreground="#ffffff"      
+      )
 
-      # Инкапсулируем параметры OCPP транзакции в тег кнопки
+
       btn_stop.tag.station_id = session['stationId']
       btn_stop.tag.trans_id = session['transactionId']
 
-      # Привязываем функцию клика через стандартный обработчик Anvil
       btn_stop.set_event_handler('click', self.button_1_click)
       self.card_1.add_component(btn_stop)
 
-      # Добавляем визуальный разделитель между сессиями
       self.card_1.add_component(Spacer(height=25))
 
 
@@ -78,18 +79,16 @@ class SessionForm(SessionFormTemplate):
     )
 
     if not user_confirmed:
-      return # Отмена операции
+      return 
 
-    # Блокируем конкретную кнопку, на которую нажал пользователь/админ
     sender.text = "⌛ Стоп..."
     sender.enabled = False
 
     try:
-      # Отправляем команду на сервер для гашения конкретного транзакционного ID
       success = anvil.server.call('stop_session_for_station', station_id, trans_id)
       if success:
         Notification("Зарядная сессия успешно завершена", title="Успех", style="success").show()
-        self.refresh_data() # Мгновенно перерисовываем экран
+        self.refresh_data() 
       else:
         alert("Не удалось остановить сессию. Проверьте статус подключения зарядной станции.")
     except Exception as e:
