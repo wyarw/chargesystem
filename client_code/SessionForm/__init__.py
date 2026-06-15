@@ -37,7 +37,7 @@ class SessionForm(SessionFormTemplate):
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
   
         # Создаем текстовый лейбл динамически
-      lbl_info = Label(text=info_text, wrap_on_spaces=True)
+      lbl_info = Label(text=info_text, wrap="spaces")
       self.card_1.add_component(lbl_info)
   
       # Создаем кнопку СТОП динамически для каждой сессии
