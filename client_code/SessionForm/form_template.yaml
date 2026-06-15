@@ -12,6 +12,10 @@ components:
     name: button_1
     properties: {background: 'theme:Error', enabled: true, role: null, text: СТОП}
     type: Button
+  - layout_properties: {grid_position: 'RECKAY,LSGUPG'}
+    name: timer_1
+    properties: {interval: 5}
+    type: Timer
   layout_properties: {slot: default}
   name: card_1
   properties: {role: card}

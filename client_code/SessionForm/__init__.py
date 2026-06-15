@@ -8,37 +8,50 @@ class SessionForm(SessionFormTemplate):
     self.refresh_data()
 
   def refresh_data(self):
-    """Метод периодического обновления экрана текущей сессии"""
-    # 1. Запрашиваем массив активных транзакций с сервера
-    active_sessions = anvil.server.call('get_active_transactions')
-
-    if not active_sessions:
-      # Если активных зарядок нет — скрываем карточку и пишем заглушку
-      # (Убедись, что у тебя ColumnPanel карточки назван card_layout)
-      self.card_1.visible = False
-      self.label_info.text = "У вас нет активных зарядных сессий в данный момент."
-      self.label_energy.visible = False
-      self.button_1.visible = False
+    """Метод периодического обновления экрана текущей сессии (каждые 5 секунд)"""
+    # 1. Запрашиваем данные с сервера (Бэкенд сам отфильтрует по роли!)
+    data_list = anvil.server.call('get_active_transactions')
+  
+    # Очищаем карточку перед перерисовкой, чтобы данные не дублировались при тиках таймера
+    self.card_1.clear()
+  
+    if not data_list:
+      # Активных сессий нет — пишем заглушку и скрываем управляющие элементы
+      lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
+      self.card_1.add_component(lbl_empty)
       return
-
-    # 2. Если сессия есть, берем данные (для водителя актуальна его первая сессия)
-    session = active_sessions[0]
-
-    self.card_1.visible = True
-    self.label_energy.visible = True
-    self.button_1.visible = True
-
-    # 3. Раскладываем данные по элементам карточки
-    station = session.get('stationId', 'Неизвестно')
-    connector = session.get('connectorId', 'Неизвестно')
-    time = session.get('startTime', '')
-
-    self.label_info.text = f"Станция: {station}\nКоннектор: {connector}\nНачата: {time}"
-    self.label_energy.text = f"Залито энергии: {session.get('totalKwh', 0)} кВт·ч"
-
-    # Сохраняем ID транзакции прямо в свойствах формы, чтобы кнопка СТОП знала, что гасить
-    self.current_station_id = session['stationId']
-    self.current_trans_id = session['transactionId']
+  
+      # 2. Так как бэкенд всегда возвращает массив (list), мы обходим его в цикле
+      # Для пользователя цикл выполнится 1 раз (его сессия), для админа — выведет карточки для всех машин
+    for session in data_list:
+      station = session.get('stationId', 'Неизвестно')
+      connector = session.get('connectorId', 'Неизвестно')
+      time = session.get('startTime', '')
+      kwh = session.get('totalKwh', 0)
+  
+      # Формируем текст: склеиваем параметры и энергию в один блок
+      if anvil.users.get_user()['role'] == 'Admin':
+        driver_email = session.get('user_email', 'Неизвестный аккаунт')
+        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n👤 Водитель: {driver_email}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
+      else:
+        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
+  
+        # Создаем текстовый лейбл динамически
+      lbl_info = Label(text=info_text, wrap_on_spaces=True)
+      self.card_1.add_component(lbl_info)
+  
+      # Создаем кнопку СТОП динамически для каждой сессии
+      # (Для админа сохраняем параметры прямо в кнопку через замыкание или атрибуты)
+      btn_stop = Button(text="СТОП", role="secondary-color", align="center")
+      btn_stop.tag.station_id = session['stationId']
+      btn_stop.tag.trans_id = session['transactionId']
+  
+      # Привязываем функцию клика
+      btn_stop.set_event_handler('click', self.dynamic_btn_stop_click)
+      self.card_1.add_component(btn_stop)
+  
+      # Добавляем визуальный разделитель между сессиями (если их несколько у админа)
+      self.card_1.add_component(Spacer(height=20))
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
@@ -71,3 +84,8 @@ class SessionForm(SessionFormTemplate):
     finally:
       self.button_1.text = "СТОП"
       self.button_1.enabled = True
+
+  @handle("timer_1", "tick")
+  def timer_1_tick(self, **event_args):
+    """This method is called Every [interval] seconds. Does not trigger if [interval] is 0."""
+    self.refresh_data()
