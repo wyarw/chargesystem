@@ -11,7 +11,7 @@ class SessionForm(SessionFormTemplate):
   def refresh_session(self): # ИСПРАВЛЕНО: Имя метода теперь совпадает с глобальным таймером Homepage
     """Метод периодического обновления экрана текущей сессии (вызывается из Homepage каждые 2 секунды)"""
     try:
-      data_list = anvil.server.call('get_active_transactions')
+      data_list = anvil.server.call_s('get_active_transactions')
     except Exception as e:
       print(f"Ошибка вызова сервера: {e}")
       return
