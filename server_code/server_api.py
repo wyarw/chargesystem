@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-CITRINEOS_API = "http://al-citrine.pack.local:8080"
+CITRINEOS_API = "http://ocpp-core:8080"
 
 
 def connect():
