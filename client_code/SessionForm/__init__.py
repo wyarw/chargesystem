@@ -46,7 +46,7 @@ class SessionForm(SessionFormTemplate):
       self.card_1.add_component(lbl_info)
 
       # Создаем кнопку СТОП динамически для конкретной сессии
-      btn_stop = Button(text="СТОП", role="secondary-color", align="center")
+      btn_stop = Button(text="СТОП", align="center")
 
       # Инкапсулируем параметры OCPP транзакции в тег кнопки
       btn_stop.tag.station_id = session['stationId']
@@ -59,8 +59,14 @@ class SessionForm(SessionFormTemplate):
       # Добавляем визуальный разделитель между сессиями
       self.card_1.add_component(Spacer(height=25))
 
-  def dynamic_btn_stop_click(self, sender, **event_args):
-    """Универсальный обработчик для динамических кнопок СТОП с защитой от случайного клика"""
+
+  @handle("timer_1", "tick")
+  def timer_1_tick(self, **event_args):
+    """Автоматический тикер, обновляющий киловатты каждые 5 секунд"""
+    self.refresh_data()
+
+  @handle("button_1", "click")
+  def button_1_click(self, **event_args):
     station_id = sender.tag.station_id
     trans_id = sender.tag.trans_id
 
@@ -91,8 +97,3 @@ class SessionForm(SessionFormTemplate):
     finally:
       sender.text = "СТОП"
       sender.enabled = True
-
-  @handle("timer_1", "tick")
-  def timer_1_tick(self, **event_args):
-    """Автоматический тикер, обновляющий киловатты каждые 5 секунд"""
-    self.refresh_data()
