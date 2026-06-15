@@ -104,7 +104,7 @@ class SessionForm(SessionFormTemplate):
     if not user_confirmed:
       return 
 
-    sender.text = "...Стоп"
+    sender.text = "Остановка..."
     sender.enabled = False
 
     try:
