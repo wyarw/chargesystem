@@ -53,7 +53,7 @@ class SessionForm(SessionFormTemplate):
       btn_stop.tag.trans_id = session['transactionId']
 
       # Привязываем функцию клика через стандартный обработчик Anvil
-      btn_stop.set_event_handler('click', self.dynamic_btn_stop_click)
+      btn_stop.set_event_handler('click', self.button_1_click)
       self.card_1.add_component(btn_stop)
 
       # Добавляем визуальный разделитель между сессиями
