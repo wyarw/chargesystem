@@ -15,7 +15,7 @@ class SessionForm(SessionFormTemplate):
     if not active_sessions:
       # Если активных зарядок нет — скрываем карточку и пишем заглушку
       # (Убедись, что у тебя ColumnPanel карточки назван card_layout)
-      self.card_layout.visible = False
+      self.card_1.visible = False
       self.label_info.text = "У вас нет активных зарядных сессий в данный момент."
       self.label_energy.visible = False
       self.button_1.visible = False
@@ -24,7 +24,7 @@ class SessionForm(SessionFormTemplate):
     # 2. Если сессия есть, берем данные (для водителя актуальна его первая сессия)
     session = active_sessions[0]
 
-    self.card_layout.visible = True
+    self.card_1.visible = True
     self.label_energy.visible = True
     self.button_1.visible = True
 
