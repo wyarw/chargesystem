@@ -139,7 +139,7 @@ def get_Stations_for_current_user():
   return anvilstations
 
 
-@anvil.server.callable
+@anvil.server.callable(require_user=True)
 def get_statistic_for_current_user():
   role, user_id, rfid = _current_user_role_and_id()
   conn = connect()
@@ -158,6 +158,7 @@ def get_statistic_for_current_user():
                     ORDER BY t."createdAt" DESC
                     ''')
       else:
+        # ИСПРАВЛЕНО: убрали лишний %s из SELECT, выбираем реальный idToken из базы
         cur.execute('''
                     SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
                            t."createdAt" AS "startTime",
@@ -179,28 +180,30 @@ def get_statistic_for_current_user():
       "kwt": r['totalKwh']
     }
 
+    # ИСПРАВЛЕНО: Теперь формирование ответа безопасно для любой роли
     if role == "Admin":
       item["user"] = r['user_identity']  
       user_record = app_tables.users.get(rfid=r['user_identity'])
       item["user_email"] = user_record['email'] if user_record else "Неизвестный аккаунт"
     else:
-      item["user_email"] = user_id  
+      item["user_email"] = user_id  # Обычный юзер видит только свой email
 
     stat.append(item)
   return stat
 
 
-@anvil.server.callable
+
+@anvil.server.callable(require_user=True)
 def start_session_for_station(station_id, port_id):
   role, user_id, rfid = _current_user_role_and_id()
   row = app_tables.anvilstations.get(id=station_id)
   if not row:
     raise Exception("Станция не найдена")
 
-  # ИСПРАВЛЕНО (ЗАЩИТА): Проверяем, есть ли у пользователя права на запуск этой станции
+  # ЗАЩИТА: Проверяем, есть ли у пользователя права на запуск этой конкретной станции
   if role != "Admin":
     if role == "VIP" and not row['VIP']:
-      raise Exception("Доступ запрещён: станция не предназначена для VIP")
+      raise Exception("Доступ запрещён: станция не предназначена для VIP-пользователей")
     elif role != "VIP" and not row['user']:
       raise Exception("Доступ запрещён: у вас нет прав на использование этой станции")
 
@@ -220,11 +223,11 @@ def start_session_for_station(station_id, port_id):
   return res
 
 
-@anvil.server.callable
+@anvil.server.callable(require_user=True)
 def stop_session_for_station(station_id, trans_id):
   role, user_id, rfid = _current_user_role_and_id()
 
-  # ИСПРАВЛЕНО (ЗАЩИТА): Проверка владельца транзакции перед остановкой
+  # ЗАЩИТА: Проверка владельца транзакции перед её остановкой
   if role != "Admin":
     conn = connect()
     try:
@@ -233,14 +236,17 @@ def stop_session_for_station(station_id, trans_id):
                     SELECT 1 
                     FROM public."Transactions" t
                     JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                    WHERE (t."transactionId" = %s OR t.id = %s) AND a."idToken" = %s AND t."isActive" = %s
+                    WHERE (t."transactionId" = %s OR t.id = %s) 
+                    AND a."idToken" = %s 
+                    AND t."isActive" = %s
                     ''', (trans_id, trans_id, rfid, True))
         has_access = cur.fetchone()
         if not has_access:
           raise Exception("Доступ запрещён: вы можете останавливать только свои сессии зарядки")
     finally:
-      conn.close()
+      conn.close() # Гарантированно закрываем коннект к БД
 
+  # Если проверка прошла (или юзер — Админ), шлем запрос в API
   resp = requests.post(
     f"{CITRINEOS_API}/ocpp/1.6/evdriver/remoteStopTransaction?identifier={station_id}&tenantId=1", 
     json={"transactionId": trans_id}, 
