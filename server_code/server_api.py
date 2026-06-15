@@ -8,9 +8,6 @@ import psycopg2
 import psycopg2.extras
 import io
 import json
-import cv2
-import numpy as np
-from PIL import Image
 
 CITRINEOS_API = "http://ocpp-core:8080"
 
