@@ -6,25 +6,36 @@ import anvil.users
 class SessionForm(SessionFormTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
-    self.refresh_session() # Изменено имя метода
+    self.refresh_session()
 
-  def refresh_session(self): # ИСПРАВЛЕНО: Имя метода теперь совпадает с глобальным таймером Homepage
-    """Метод периодического обновления экрана текущей сессии (вызывается из Homepage каждые 2 секунды)"""
+  def refresh_session(self):
+    """Метод бесшумного периодического обновления экрана текущей сессии (каждые 2 секунды)"""
     try:
       data_list = anvil.server.call_s('get_active_transactions')
     except Exception as e:
       print(f"Ошибка вызова сервера: {e}")
       return
 
-    # Очищаем только внутреннюю панель, сохраняя DOM-модель таймеров
-    self.linear_panel_1.clear()
+    # Извлекаем все динамические компоненты, которые сейчас лежат на панели
+    current_components = self.linear_panel_1.get_components()
 
+    # СЛУЧАЙ 1: Активных сессий нет
     if not data_list:
-      lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
-      self.linear_panel_1.add_component(lbl_empty)
+      # Если на экране до этого что-то было или панель пуста — перерисовываем один раз заглушку
+      if not current_components or not isinstance(current_components[0], Label) or current_components[0].text != "У вас нет активных зарядных сессий в данный момент.":
+        self.linear_panel_1.clear()
+        lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
+        self.linear_panel_1.add_component(lbl_empty)
       return
 
-    for session in data_list:
+    # СЛУЧАЙ 2: Количество сессий изменилось (началась новая зарядка или одна из нескольких завершилась)
+    # Каждая сессия создает 2 компонента (Label + Button), поэтому проверяем длину массива
+    if len(current_components) != len(data_list) * 2:
+      self.linear_panel_1.clear()
+      current_components = []
+
+    # СЛУЧАЙ 3: Зарядка идет стабильно, плавно обновляем только текст внутри существующих лейблов
+    for i, session in enumerate(data_list):
       station = session.get('stationId', 'Неизвестно')
       connector = session.get('connectorId', 'Неизвестно')
       time = session.get('startTime', '')
@@ -37,28 +48,26 @@ class SessionForm(SessionFormTemplate):
       else:
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
 
-      # ИСПРАВЛЕНО: Явное центрирование текста киловатт на панели
-      lbl_info = Label(text=info_text, align="center")
-      self.linear_panel_1.add_component(lbl_info)
+      # Если компоненты для этой итерации уже созданы на панели — просто обновляем текст (БЕЗ МЕРЦАНИЯ!)
+      label_index = i * 2
+      if label_index < len(current_components):
+        current_components[label_index].text = info_text
+      else:
+        # Если это первый запуск или сброс панели — создаем элементы с нуля
+        lbl_info = Label(text=info_text, align="center")
+        self.linear_panel_1.add_component(lbl_info)
 
-      # Красная кнопка из темы без лишнего кода
-      btn_stop = Button(
-        text="СТОП", 
-        align="center", 
-        background="theme:Error", 
-        foreground="#ffffff"      
-      )
+        btn_stop = Button(
+          text="СТОП", 
+          align="center", 
+          background="theme:Error", 
+          foreground="#ffffff"      
+        )
+        btn_stop.tag.station_id = station
+        btn_stop.tag.trans_id = session['transactionId']
+        btn_stop.set_event_handler('click', self.button_1_click)
+        self.linear_panel_1.add_component(btn_stop)
 
-      btn_stop.tag.station_id = session['stationId']
-      btn_stop.tag.trans_id = session['transactionId']
-
-      btn_stop.set_event_handler('click', self.button_1_click)
-      self.linear_panel_1.add_component(btn_stop)
-
-      self.linear_panel_1.add_component(Spacer(height=25))
-
-  # Локальный таймер в SessionForm больше не нужен и его можно выключить (interval=0),
-  # так как Homepage теперь сам будет обновлять этот экран каждые 2 секунды через refresh_session!
 
   def button_1_click(self, **event_args):
     """Универсальный обработчик клика по динамической кнопке СТОП"""
