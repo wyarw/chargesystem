@@ -2,7 +2,7 @@ components:
 - components:
   - layout_properties: {grid_position: 'PTGGEC,GCABCY'}
     name: label_info
-    properties: {}
+    properties: {align: center}
     type: Label
   - layout_properties: {grid_position: 'HQEFML,PAUZMB'}
     name: button_1
