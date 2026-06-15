@@ -20,7 +20,7 @@ class SessionForm(SessionFormTemplate):
 
     # СЛУЧАЙ 1: Активных сессий нет
     if not data_list:
-      if not current_components or not isinstance(current_components[0], Label) or current_components[0].text != "У вас нет active-ных зарядных сессий в данный момент.":
+      if not current_components or not isinstance(current_components[0], Label) or current_components[0].text != "У вас нет активных зарядных сессий в данный момент.":
         self.linear_panel_1.clear()
         lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
         self.linear_panel_1.add_component(lbl_empty)
@@ -37,11 +37,11 @@ class SessionForm(SessionFormTemplate):
       connector = session.get('connectorId', 'Неизвестно')
       time = session.get('startTime', '')
       kwh = session.get('totalKwh', 0)
+      driver_email = session.get('user_email', 'Неизвестный аккаунт') # Достаем email
 
       current_user = anvil.users.get_user()
       if current_user and current_user['role'] == 'Admin':
-        driver_email = session.get('user_email', 'Неизвестный аккаунт')
-        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n👤 Водитель: {driver_email}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
+        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n👤 Водитель: {driver_email}\n📅 Начата: {time}\n🔋 Потрелено: {kwh} кВт·ч"
       else:
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
 
@@ -52,11 +52,12 @@ class SessionForm(SessionFormTemplate):
         # 1. Если элементы уже на экране — плавно обновляем текст лейбла
         current_components[label_index].text = info_text
 
-        # ИСПРАВЛЕНО: Теперь при обновлении экрана обновляем и номер коннектора!
+        # ИСПРАВЛЕНО: Обновляем тег водителя при тике таймера
         target_btn = current_components[btn_index]
         target_btn.tag.station_id = session['stationId']
         target_btn.tag.trans_id = session['transactionId']
-        target_btn.tag.connector_id = session['connectorId']  # <-- ДОБАВЛЕНО СЮДА
+        target_btn.tag.connector_id = session['connectorId']
+        target_btn.tag.driver_email = driver_email  # <-- ДОБАВЛЕНО СЮДА
       else:
         # 2. Если это первый запуск — создаем компоненты с нуля
         lbl_info = Label(text=info_text, align="center")
@@ -69,10 +70,11 @@ class SessionForm(SessionFormTemplate):
           foreground="#ffffff"      
         )
 
-        # ИСПРАВЛЕНО: Записываем ВСЕ ТРИ тега при первичной инициализации кнопки
+        # ИСПРАВЛЕНО: Записываем тег водителя при создании новой кнопки
         btn_stop.tag.station_id = session['stationId']
         btn_stop.tag.trans_id = session['transactionId']
-        btn_stop.tag.connector_id = session['connectorId']  # <-- ДОБАВЛЕНО СЮДА
+        btn_stop.tag.connector_id = session['connectorId']
+        btn_stop.tag.driver_email = driver_email  # <-- ДОБАВЛЕНО СЮДА
 
         btn_stop.set_event_handler('click', self.button_1_click)
         self.linear_panel_1.add_component(btn_stop)
@@ -89,20 +91,31 @@ class SessionForm(SessionFormTemplate):
     station_id = sender.tag.station_id
     trans_id = sender.tag.trans_id
 
-    # ИСПРАВЛЕНО: Извлекаем коннектор и имя станции по точным ключам, которые мы сохранили в тег выше
+    # Извлекаем данные для текста окна из тегов
     station_name = getattr(sender.tag, 'station_id', station_id)
     connector_num = getattr(sender.tag, 'connector_id', '?')
+    driver_user = getattr(sender.tag, 'driver_email', 'Не указан') # <-- ДОБАВЛЕНО СЮДА
 
     main_homepage = get_open_form()
     if hasattr(main_homepage, 'timer_1'):
       main_homepage.timer_1.interval = 0
 
-    # Текст предупреждения с точными параметрами сессии
-    confirm_text = (
-      f"Вы действительно хотите принудительно остановить текущую зарядную сессию?\n\n"
-      f"Станция: {station_name}\n"
-      f"Коннектор: {connector_num}"
-    )
+    # ИСПРАВЛЕНО: Динамический текст теперь включает и Водителя
+    current_user = anvil.users.get_user()
+    if current_user and current_user['role'] == 'Admin':
+      confirm_text = (
+        f"Вы действительно хотите принудительно остановить текущую зарядную сессию?\n\n"
+        f"Станция: {station_name}\n"
+        f"Коннектор: {connector_num}\n"
+        f"Водитель: {driver_user}"
+      )
+    else:
+      # Для обычного водителя поле скрываем, чтобы не перегружать интерфейс смартфона
+      confirm_text = (
+        f"Вы действительно хотите принудительно остановить текущую зарядную сессию?\n\n"
+        f"Станция: {station_name}\n"
+        f"Коннектор: {connector_num}"
+      )
 
     user_confirmed = alert(
       content=confirm_text,
