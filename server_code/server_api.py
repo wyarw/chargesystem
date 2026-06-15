@@ -33,27 +33,7 @@ def get_connector_status():
     cur.close()
     conn.close()
     return rez
-
-
-def get_rfid_history(rfid):
-  conn = connect()
-  with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-    cur.execute('''
-                SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
-                (t."createdAt") AS "startTime"
-                FROM public."Transactions" t
-                JOIN public."Authorizations" a
-                ON t."authorizationId" = a.id
-                WHERE a."idToken" = %s
-                AND t."createdAt" >= date_trunc('month', current_date)
-                ''',(rfid,))
-    row = cur.fetchall()
-
-
-    cur.close()
-    conn.close()
-    return row
-    
+   
 
 @anvil.server.callable
 def get_active_transactions():
@@ -227,7 +207,6 @@ def start_session_for_station(station_id,port_id):
     json={"connectorId": port_id, "idTag":rfid}, 
     headers=_headers())
 
-
   res = False
   try:
     data = resp.json()
@@ -244,6 +223,7 @@ def stop_session_for_station(station_id,trans_id):
     f"{CITRINEOS_API}/ocpp/1.6/evdriver/remoteStopTransaction?identifier={station_id}&tenantId=1", 
     json={"transactionId": trans_id}, 
     headers=_headers())
+  
   res = False
   try:
     data = resp.json()
@@ -252,40 +232,6 @@ def stop_session_for_station(station_id,trans_id):
   except Exception as e:
     pass
   return res
-
-
-@anvil.server.callable
-def stop_session(session_id):
-  resp = requests.post(f"{CITRINEOS_API}/sessions/stop", json={"session_id": session_id}, headers=_headers())
-  resp.raise_for_status()
-  return resp.json()
-
-
-def _row_to_dict(r):
-  return {
-    "id": r['id'],
-    "station_id": r['station_id'],
-    "start_time": r['start_time'],
-    "end_time": r['end_time'],
-    "energy_kwh": r['energy_kwh'],
-    "cost": r['cost'],
-    "status": r['status'],
-  }
-
-
-@anvil.server.callable
-def get_monthly_statistics(month):
-  role, user_id, rfid = _current_user_role_and_id()
-  if role != "Admin":
-    raise Exception("Доступ запрещён")
-  rows = app_tables.statistics.search(month=month)
-  return [{
-    "user_id": r['user_id'],
-    "month": r['month'],
-    "total_sessions": r['total_sessions'],
-    "total_energy": r['total_energy'],
-    "total_cost": r['total_cost']
-  } for r in rows]
 
 
 @anvil.server.callable
@@ -346,8 +292,3 @@ def export_admin_report_csv(start_date_str, end_date_str):
   file_name = f"report_{start_date_str}_to_{end_date_str}.csv"
   return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)
 
-
-@anvil.server.callable
-def get_current_month():
-  from datetime import datetime
-  return datetime.utcnow().strftime("%Y-%m")

@@ -74,23 +74,4 @@ def delete_user(user_row):
     raise Exception("Ошибка: такого пользователя не существует")
 
 
-@anvil.server.callable
-def admin_set_allowed_stations(email, station_ids):
-  _ensure_admin()
-  row = app_tables.users.get(email=email)
-  if not row:
-    raise Exception("Пользователь не найден в таблице users")
-  row['allowed_stations'] = station_ids or []
-  return {"status": "ok"}
-
-@anvil.server.callable
-def admin_list_users():
-  _ensure_admin()
-  return [
-    {
-      "email": r['email'], 
-      "role": r['role'], 
-      "allowed_stations": r['allowed_stations']
-    } for r in app_tables.users.search()
-  ]
 
