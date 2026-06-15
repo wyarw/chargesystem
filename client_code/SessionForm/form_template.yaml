@@ -4,10 +4,6 @@ components:
     name: label_info
     properties: {}
     type: Label
-  - layout_properties: {grid_position: 'HHJQSA,IEZAWW'}
-    name: label_energy
-    properties: {}
-    type: Label
   - layout_properties: {grid_position: 'HQEFML,PAUZMB'}
     name: button_1
     properties: {background: 'theme:Error', enabled: true, role: null, text: СТОП}
