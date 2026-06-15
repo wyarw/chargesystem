@@ -16,25 +16,22 @@ class SessionForm(SessionFormTemplate):
       print(f"Ошибка вызова сервера: {e}")
       return
 
-    # Извлекаем все динамические компоненты, которые сейчас лежат на панели
     current_components = self.linear_panel_1.get_components()
 
     # СЛУЧАЙ 1: Активных сессий нет
     if not data_list:
-      # Если на экране до этого что-то было или панель пуста — перерисовываем один раз заглушку
       if not current_components or not isinstance(current_components[0], Label) or current_components[0].text != "У вас нет активных зарядных сессий в данный момент.":
         self.linear_panel_1.clear()
         lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
         self.linear_panel_1.add_component(lbl_empty)
       return
 
-    # СЛУЧАЙ 2: Количество сессий изменилось (началась новая зарядка или одна из нескольких завершилась)
-    # Каждая сессия создает 2 компонента (Label + Button), поэтому проверяем длину массива
+    # СЛУЧАЙ 2: Количество сессий изменилось
     if len(current_components) != len(data_list) * 2:
       self.linear_panel_1.clear()
       current_components = []
 
-    # СЛУЧАЙ 3: Зарядка идет стабильно, плавно обновляем только текст внутри существующих лейблов
+    # СЛУЧАЙ 3: Зарядка идет стабильно
     for i, session in enumerate(data_list):
       station = session.get('stationId', 'Неизвестно')
       connector = session.get('connectorId', 'Неизвестно')
@@ -48,12 +45,19 @@ class SessionForm(SessionFormTemplate):
       else:
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
 
-      # Если компоненты для этой итерации уже созданы на панели — просто обновляем текст (БЕЗ МЕРЦАНИЯ!)
       label_index = i * 2
+      btn_index = (i * 2) + 1
+
       if label_index < len(current_components):
+        # 1. Если элементы уже на экране — плавно обновляем текст лейбла
         current_components[label_index].text = info_text
+
+        # ИСПРАВЛЕНО: Принудительно обновляем теги в уже существующей на экране кнопке при каждом тике!
+        target_btn = current_components[btn_index]
+        target_btn.tag.station_id = session['stationId']
+        target_btn.tag.trans_id = session['transactionId']
       else:
-        # Если это первый запуск или сброс панели — создаем элементы с нуля
+        # 2. Если это первый запуск — создаем компоненты с нуля
         lbl_info = Label(text=info_text, align="center")
         self.linear_panel_1.add_component(lbl_info)
 
@@ -63,10 +67,14 @@ class SessionForm(SessionFormTemplate):
           background="theme:Error", 
           foreground="#ffffff"      
         )
-        btn_stop.tag.station_id = station
+
+        # Записываем теги при первичной инициализации
+        btn_stop.tag.station_id = session['stationId']
         btn_stop.tag.trans_id = session['transactionId']
+
         btn_stop.set_event_handler('click', self.button_1_click)
         self.linear_panel_1.add_component(btn_stop)
+
 
 
   @handle("button_1", "click")
