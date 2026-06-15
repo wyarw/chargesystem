@@ -11,9 +11,8 @@ class RowTemplateUser(RowTemplateUserTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-
   def button_1_click(self, **event_args):
-    self.parent.raise_event("x-edit_user", station=self.item)
+    self.parent.raise_event("x-edit_user", user_row=self.item)
 
   def button_2_click(self, **event_args):
-    self.parent.raise_event("x-delete_user", station=self.item)
+    self.parent.raise_event("x-delete_user", user_row=self.item)
