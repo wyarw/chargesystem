@@ -232,21 +232,19 @@ def stop_session_for_station(station_id, trans_id):
     conn = connect()
     try:
       with conn.cursor() as cur:
-        cur.execute('''
-                    SELECT 1 
-                    FROM public."Transactions" t
-                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                    WHERE (t."transactionId" = %s OR t.id = %s) 
-                    AND a."idToken" = %s 
-                    AND t."isActive" = %s
-                    ''', (trans_id, trans_id, rfid, True))
+        query = (
+          "SELECT 1 FROM public.\"Transactions\" t "
+          "JOIN public.\"Authorizations\" a ON t.\"authorizationId\" = a.id "
+          "WHERE (t.\"transactionId\" = %s OR t.id = %s) "
+          "AND a.\"idToken\" = %s AND t.\"isActive\" = %s"
+        )
+        cur.execute(query, (trans_id, trans_id, rfid, True))
         has_access = cur.fetchone()
         if not has_access:
           raise Exception("Доступ запрещён: вы можете останавливать только свои сессии зарядки")
     finally:
-      conn.close() # Гарантированно закрываем коннект к БД
+      conn.close()
 
-  # Если проверка прошла (или юзер — Админ), шлем запрос в API
   resp = requests.post(
     f"{CITRINEOS_API}/ocpp/1.6/evdriver/remoteStopTransaction?identifier={station_id}&tenantId=1", 
     json={"transactionId": trans_id}, 
