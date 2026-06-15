@@ -42,7 +42,7 @@ class SessionForm(SessionFormTemplate):
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
 
       # Создаем текстовый лейбл динамически с правильным свойством переноса слов
-      lbl_info = Label(text=info_text, wrap="spaces")
+      lbl_info = Label(text=info_text)
       self.card_1.add_component(lbl_info)
 
       # Создаем кнопку СТОП динамически для конкретной сессии
