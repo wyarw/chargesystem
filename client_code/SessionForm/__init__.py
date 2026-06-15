@@ -6,21 +6,22 @@ import anvil.users
 class SessionForm(SessionFormTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
-    self.refresh_data()
+    self.refresh_session() # Изменено имя метода
 
-  def refresh_data(self):
-    """Метод периодического обновления экрана текущей сессии (каждые 5 секунд)"""
+  def refresh_session(self): # ИСПРАВЛЕНО: Имя метода теперь совпадает с глобальным таймером Homepage
+    """Метод периодического обновления экрана текущей сессии (вызывается из Homepage каждые 2 секунды)"""
     try:
       data_list = anvil.server.call('get_active_transactions')
     except Exception as e:
       print(f"Ошибка вызова сервера: {e}")
       return
 
-    self.card_1.clear()
+    # Очищаем только внутреннюю панель, сохраняя DOM-модель таймеров
+    self.linear_panel_1.clear()
 
     if not data_list:
-      lbl_empty = Label(text="У вас нет activeных зарядных сессий в данный момент.", align="center")
-      self.card_1.add_component(lbl_empty)
+      lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
+      self.linear_panel_1.add_component(lbl_empty)
       return
 
     for session in data_list:
@@ -36,9 +37,11 @@ class SessionForm(SessionFormTemplate):
       else:
         info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
 
-      lbl_info = Label(text=info_text)
-      self.card_1.add_component(lbl_info)
+      # ИСПРАВЛЕНО: Явное центрирование текста киловатт на панели
+      lbl_info = Label(text=info_text, align="center")
+      self.linear_panel_1.add_component(lbl_info)
 
+      # Красная кнопка из темы без лишнего кода
       btn_stop = Button(
         text="СТОП", 
         align="center", 
@@ -49,22 +52,16 @@ class SessionForm(SessionFormTemplate):
       btn_stop.tag.station_id = session['stationId']
       btn_stop.tag.trans_id = session['transactionId']
 
-      # ИСПРАВЛЕНО: Привязываем стандартный метод без декоратора ocpp
       btn_stop.set_event_handler('click', self.button_1_click)
-      self.card_1.add_component(btn_stop)
+      self.linear_panel_1.add_component(btn_stop)
 
-      self.card_1.add_component(Spacer(height=25))
+      self.linear_panel_1.add_component(Spacer(height=25))
 
+  # Локальный таймер в SessionForm больше не нужен и его можно выключить (interval=0),
+  # так как Homepage теперь сам будет обновлять этот экран каждые 2 секунды через refresh_session!
 
-  @handle("timer_1", "tick")
-  def timer_1_tick(self, **event_args):
-    """Автоматический тикер, обновляющий киловатты каждые 5 секунд"""
-    self.refresh_data()
-
-  # ИСПРАВЛЕНО: Убран неработающий здесь декоратор @handle
   def button_1_click(self, **event_args):
     """Универсальный обработчик клика по динамической кнопке СТОП"""
-    # ИСПРАВЛЕНО: Извлекаем нажатую кнопку из контекста события Anvil
     sender = event_args.get('sender')
     if not sender:
       return
@@ -89,7 +86,7 @@ class SessionForm(SessionFormTemplate):
       success = anvil.server.call('stop_session_for_station', station_id, trans_id)
       if success:
         Notification("Зарядная сессия успешно завершена", title="Успех", style="success").show()
-        self.refresh_data() 
+        self.refresh_session() 
       else:
         alert("Не удалось остановить сессию. Проверьте статус подключения зарядной станции.")
     except Exception as e:
