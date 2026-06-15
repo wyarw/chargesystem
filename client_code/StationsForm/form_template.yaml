@@ -7,7 +7,7 @@ components:
     role: null
     text: "Список станций. \nНачать зарядную сессию можно после перехода порта в состояние Подготовка."
   type: Label
-- layout_properties: {grid_position: 'VOPCWR,HURMBO'}
+- layout_properties: {full_width_row: false, grid_position: 'VOPCWR,HURMBO'}
   name: stations_repeating_panel
   properties: {item_template: StationsForm.StationView}
   type: RepeatingPanel

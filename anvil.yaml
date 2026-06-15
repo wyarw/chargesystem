@@ -61,7 +61,7 @@ db_schema:
       type: string
     server: full
     title: Users
-metadata: {description: Сервис зарядных станций, logo_img: 'asset:Al.png', title: Алкопак}
+metadata: {description: Сервис зарядных станций, logo_img: 'asset:images.png', title: Зарядка}
 name: Alcopack charge
 native_deps: {head_html: '<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;600&family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet" rel="preload" as="font" crossorigin="anonymous">'}
 package_name: Alcopack_charge

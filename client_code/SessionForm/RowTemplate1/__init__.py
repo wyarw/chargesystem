@@ -42,24 +42,30 @@ class RowTemplate1(RowTemplate1Template):
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
-    try:
-      station_id = self.item.get('stationId')
-      transaction_id = self.item.get('transactionId')
+    station_id = self.item['stationId']
+    trans_id = self.item['transactionId']
 
-      if not transaction_id or not station_id:
-        alert("Не удалось определить уникальный идентификатор транзакции")
-        return
+    # Внедрение интерактивного двухконтурного подтверждения операции
+    user_confirmed = confirm(
+      text=f"Вы действительно хотите принудительно остановить зарядку на станции {self.item['stationId']} (Коннектор {self.item['connectorId']})?",
+      title="Предупреждение об остановке",
+      large=False,
+      buttons=[("Да, остановить", True), ("Отмена", False)]
+    )
 
-      data = anvil.server.call('stop_session_for_station', station_id, transaction_id)
+    # Если пользователь нажал "Отмена" (False), прерываем выполнение метода
+    if not user_confirmed:
+      return
 
-      if data:
-        Notification(f"Зарядка на станции {station_id} успешно остановлена!", 
-                     title="Статус сессии", style="success", timeout=2).show()
+    # Если подтверждено (True) — запускаем стандартную логику RPC-вызова
+    Notification("Запрос на остановку сессии отправлен...", title="OCPP Диспетчеризация", style="info").show()
 
-        main_homepage = get_open_form()
-        if hasattr(main_homepage, 'load_content'):
-          main_homepage.load_content("stations")
-      else:
-        alert("Станция отклонила запрос на остановку (Rejected).")
-    except Exception as e:
-      alert(f"Ошибка принудительной остановки: {e}")
+    # Вызов твоей существующей серверной функции
+    success = anvil.server.call('stop_session_for_station', station_id, trans_id)
+
+    if success:
+      Notification("Зарядная сессия успешно завершена", title="Успех", style="success").show()
+      # Перезагружаем форму или обновляем данные
+      self.parent.parent.refresh_data() 
+    else:
+      alert("Не удалось остановить сессию. Проверьте статус подключения зарядной станции.")

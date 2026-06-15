@@ -1,22 +1,4 @@
-components:
-- components:
-  - layout_properties: {}
-    name: session_repeating_panel
-    properties: {background: '', item_template: SessionForm.RowTemplate1}
-    type: RepeatingPanel
-  layout_properties: {slot: default}
-  name: data_grid_1
-  properties:
-    auto_header: true
-    columns:
-    - {data_key: column_1, expand: false, id: JKSDUP, title: №, width: 90}
-    - {data_key: column_2, expand: false, id: VJQQOR, title: Информация о зарядке, width: 275}
-    - {data_key: column_3, expand: false, id: OJLQEN, title: Энергия, width: 298}
-    - {data_key: column_4, expand: false, id: HXAERC, title: Действие, width: 666}
-    margin: [null, '0', null, null]
-    show_page_controls: true
-    wrap_on: mobile
-  type: DataGrid
+components: []
 container:
   properties: {html: ''}
   type: HtmlTemplate
