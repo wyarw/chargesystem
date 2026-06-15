@@ -11,29 +11,24 @@ class SessionForm(SessionFormTemplate):
   def refresh_data(self):
     """Метод периодического обновления экрана текущей сессии (каждые 5 секунд)"""
     try:
-      # 1. Запрашиваем данные с сервера (Бэкенд сам отфильтрует по роли)
       data_list = anvil.server.call('get_active_transactions')
     except Exception as e:
       print(f"Ошибка вызова сервера: {e}")
       return
 
-    # Очищаем карточку перед перерисовкой, чтобы данные не дублировались при тиках таймера
     self.card_1.clear()
 
     if not data_list:
-      # Активных сессий нет — пишем заглушку
-      lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
+      lbl_empty = Label(text="У вас нет activeных зарядных сессий в данный момент.", align="center")
       self.card_1.add_component(lbl_empty)
       return
 
-    # 2. Пошаговый обход сессий (Для пользователя — 1 итерация, для админа — список карточек)
     for session in data_list:
       station = session.get('stationId', 'Неизвестно')
       connector = session.get('connectorId', 'Неизвестно')
       time = session.get('startTime', '')
       kwh = session.get('totalKwh', 0)
 
-      # Формируем человекочитаемый текст
       current_user = anvil.users.get_user()
       if current_user and current_user['role'] == 'Admin':
         driver_email = session.get('user_email', 'Неизвестный аккаунт')
@@ -51,10 +46,10 @@ class SessionForm(SessionFormTemplate):
         foreground="#ffffff"      
       )
 
-
       btn_stop.tag.station_id = session['stationId']
       btn_stop.tag.trans_id = session['transactionId']
 
+      # ИСПРАВЛЕНО: Привязываем стандартный метод без декоратора ocpp
       btn_stop.set_event_handler('click', self.button_1_click)
       self.card_1.add_component(btn_stop)
 
@@ -66,8 +61,14 @@ class SessionForm(SessionFormTemplate):
     """Автоматический тикер, обновляющий киловатты каждые 5 секунд"""
     self.refresh_data()
 
-  @handle("button_1", "click")
+  # ИСПРАВЛЕНО: Убран неработающий здесь декоратор @handle
   def button_1_click(self, **event_args):
+    """Универсальный обработчик клика по динамической кнопке СТОП"""
+    # ИСПРАВЛЕНО: Извлекаем нажатую кнопку из контекста события Anvil
+    sender = event_args.get('sender')
+    if not sender:
+      return
+
     station_id = sender.tag.station_id
     trans_id = sender.tag.trans_id
 
@@ -81,7 +82,7 @@ class SessionForm(SessionFormTemplate):
     if not user_confirmed:
       return 
 
-    sender.text = "⌛ Стоп..."
+    sender.text = "...Стоп"
     sender.enabled = False
 
     try:
