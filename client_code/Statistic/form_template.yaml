@@ -4,23 +4,23 @@ components:
   name: label_1
   properties: {role: headline, text: Статистика}
   type: Label
-- layout_properties: {grid_position: 'OZSFUU,WULNMV'}
+- layout_properties: {grid_position: 'EYGXWP,RFPTSE VTGPBH,OZSAGR'}
   name: label_2
   properties: {text: Дата начала отчета}
   type: Label
-- layout_properties: {grid_position: 'OZSFUU,TNVEZY'}
-  name: label_3
-  properties: {text: Дата окончания отчета}
-  type: Label
-- layout_properties: {grid_position: 'IRMGJX,FPLNTD'}
+- layout_properties: {grid_position: 'EYGXWP,RFPTSE ACLYXS,LWPZDE'}
   name: date_picker_start
   properties: {}
   type: DatePicker
-- layout_properties: {grid_position: 'IRMGJX,UZWJDY'}
+- layout_properties: {grid_position: 'EYGXWP,AFKURG SEBONN,XYYLHF'}
+  name: label_3
+  properties: {align: left, text: Дата окончания отчета}
+  type: Label
+- layout_properties: {grid_position: 'EYGXWP,AFKURG JENFMY,ATQAQA'}
   name: date_picker_end
   properties: {}
   type: DatePicker
-- layout_properties: {grid_position: 'BJRXQH,XVCMEY'}
+- layout_properties: {grid_position: 'FGAOOV,LZVTYH'}
   name: btn_download_report
   properties: {text: Скачать отчет по зарядкам (CSV)}
   type: Button

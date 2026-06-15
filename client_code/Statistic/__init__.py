@@ -24,25 +24,34 @@ class Statistic(StatisticTemplate):
         self.data_grid_admin.visible = True
         self.data_grid_user.visible = False
 
-        # ИСПРАВЛЕНО: Показываем элементы отчета только администратору
+        # Показываем админские элементы
         self.date_picker_start.visible = True
         self.date_picker_end.visible = True
         self.btn_download_report.visible = True
+
+        # ИСПРАВЛЕНО: Вручную включаем видимость текстовых надписей для Админа
+        self.label_2.visible = True # Подставь сюда имя левого лейбла
+        self.label_3.visible = True # Подставь сюда имя правого лейбла
 
         self.repeating_panel_1.items = stat
       else:
         self.data_grid_admin.visible = False
         self.data_grid_user.visible = True
 
-        # ИСПРАВЛЕНО: Прячем админский функционал выгрузки от обычных пользователей
+        # Прячем админские элементы
         self.date_picker_start.visible = False
         self.date_picker_end.visible = False
         self.btn_download_report.visible = False
+
+        # ИСПРАВЛЕНО: Вручную полностью скрываем текстовые надписи от Пользователя
+        self.label_2.visible = False # Подставь сюда имя левого лейбла
+        self.label_3.visible = False # Подставь сюда имя правого лейбла
 
         self.repeating_panel_2.items = stat
 
     except Exception as e:
       alert(f"Ошибка загрузки истории: {e}")
+
 
   @handle("btn_download_report", "click")
   def btn_download_report_click(self, **event_args): # ИСПРАВЛЕНО: Стандартный формат аргументов события
