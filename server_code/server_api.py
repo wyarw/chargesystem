@@ -226,7 +226,7 @@ def start_session_for_station(station_id, port_id):
 def stop_session_for_station(station_id, trans_id):
   role, user_id, rfid = _current_user_role_and_id()
 
-  # ЗАЩИТА: Проверка владельца транзакции. Строки складываются безопасно без кавычек """
+  # ЗАЩИТА: Проверка владельца транзакции.
   if role != "Admin":
     conn = connect()
     try:
@@ -237,7 +237,9 @@ def stop_session_for_station(station_id, trans_id):
           "WHERE (t.\"transactionId\" = %s OR t.id = %s) "
           "AND a.\"idToken\" = %s AND t.\"isActive\" = %s"
         )
-        cur.execute(query, (trans_id, trans_id, rfid, True))
+        # ИСПРАВЛЕНО: Преобразуем trans_id в строку с помощью str(trans_id), 
+        # чтобы база данных могла сравнить его с текстовым полем transactionId
+        cur.execute(query, (str(trans_id), trans_id, rfid, True))
         has_access = cur.fetchone()
         if not has_access:
           raise Exception("Доступ запрещён: вы можете останавливать только свои сессии зарядки")
@@ -252,12 +254,11 @@ def stop_session_for_station(station_id, trans_id):
   res = False
   try:
     data = resp.json()
-    if isinstance(data, list) and len(data) > 0 and data[0].get("success") is True:
+    if isinstance(data, list) and len(data) > 0 and data.get("success") is True:
       res = True
   except Exception:
     pass
   return res
-
 
 
 @anvil.server.callable
