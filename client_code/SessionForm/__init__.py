@@ -20,7 +20,7 @@ class SessionForm(SessionFormTemplate):
 
     # СЛУЧАЙ 1: Активных сессий нет
     if not data_list:
-      if not current_components or not isinstance(current_components[0], Label) or current_components[0].text != "У вас нет активных зарядных сессий в данный момент.":
+      if not current_components or not isinstance(current_components[0], Label) or current_components[0].text != "У вас нет active-ных зарядных сессий в данный момент.":
         self.linear_panel_1.clear()
         lbl_empty = Label(text="У вас нет активных зарядных сессий в данный момент.", align="center")
         self.linear_panel_1.add_component(lbl_empty)
@@ -52,10 +52,11 @@ class SessionForm(SessionFormTemplate):
         # 1. Если элементы уже на экране — плавно обновляем текст лейбла
         current_components[label_index].text = info_text
 
-        # ИСПРАВЛЕНО: Принудительно обновляем теги в уже существующей на экране кнопке при каждом тике!
+        # ИСПРАВЛЕНО: Теперь при обновлении экрана обновляем и номер коннектора!
         target_btn = current_components[btn_index]
         target_btn.tag.station_id = session['stationId']
         target_btn.tag.trans_id = session['transactionId']
+        target_btn.tag.connector_id = session['connectorId']  # <-- ДОБАВЛЕНО СЮДА
       else:
         # 2. Если это первый запуск — создаем компоненты с нуля
         lbl_info = Label(text=info_text, align="center")
@@ -68,13 +69,13 @@ class SessionForm(SessionFormTemplate):
           foreground="#ffffff"      
         )
 
-        # Записываем теги при первичной инициализации
+        # ИСПРАВЛЕНО: Записываем ВСЕ ТРИ тега при первичной инициализации кнопки
         btn_stop.tag.station_id = session['stationId']
         btn_stop.tag.trans_id = session['transactionId']
+        btn_stop.tag.connector_id = session['connectorId']  # <-- ДОБАВЛЕНО СЮДА
 
         btn_stop.set_event_handler('click', self.button_1_click)
         self.linear_panel_1.add_component(btn_stop)
-
 
 
   @handle("button_1", "click")
@@ -88,23 +89,21 @@ class SessionForm(SessionFormTemplate):
     station_id = sender.tag.station_id
     trans_id = sender.tag.trans_id
 
-    # ДОБАВЛЕНО (ИНФО ДЛЯ ОКНА): Извлекаем человекочитаемые данные из тега
-    # Если в теге сохранен весь объект строки, берем из него, либо используем безопасный дефолт
-    station_name = getattr(sender.tag, 'stationId', station_id)
-    connector_num = getattr(sender.tag, 'connectorId', '?')
+    # ИСПРАВЛЕНО: Извлекаем коннектор и имя станции по точным ключам, которые мы сохранили в тег выше
+    station_name = getattr(sender.tag, 'station_id', station_id)
+    connector_num = getattr(sender.tag, 'connector_id', '?')
 
     main_homepage = get_open_form()
     if hasattr(main_homepage, 'timer_1'):
       main_homepage.timer_1.interval = 0
 
-    # ИСПРАВЛЕНО: Динамический текст с указанием конкретной станции и коннектора
+    # Текст предупреждения с точными параметрами сессии
     confirm_text = (
       f"Вы действительно хотите принудительно остановить текущую зарядную сессию?\n\n"
       f"Станция: {station_name}\n"
       f"Коннектор: {connector_num}"
     )
 
-    # ИСПРАВЛЕНО: Заменен параметр text= на контентный content= (в Anvil alert принимает content)
     user_confirmed = alert(
       content=confirm_text,
       title="Предупреждение об остановке",
@@ -133,5 +132,3 @@ class SessionForm(SessionFormTemplate):
     finally:
       sender.text = "СТОП"
       sender.enabled = True
-
-
