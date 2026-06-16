@@ -11,7 +11,7 @@ class Homepage(HomepageTemplate):
     self.init_components(**properties)
 
     self.timer_1.set_event_handler('tick', self.global_heartbeat_tick)
-    self.timer_1.interval = 2
+    self.timer_1.interval = 5
 
     self.is_loading = False
 

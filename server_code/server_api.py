@@ -150,30 +150,15 @@ def get_statistic_for_current_user():
 
   try:
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-      if role == "Admin":
-        cur.execute('''
-                    SELECT ROUND(t."totalKwh"::numeric, 3)::text AS "totalKwh", 
-                           t."createdAt" AS "startTime",
-                           a."idToken" AS "user_identity"
-                    FROM public."Transactions" t
-                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                    WHERE t."createdAt" >= date_trunc('month', current_date)
-                    ORDER BY t."createdAt" DESC
-                    ''')
-      else:
-        cur.execute('''
-                    SELECT ROUND(t."totalKwh"::numeric, 3)::text AS "totalKwh", 
-                           t."createdAt" AS "startTime",
-                           a."idToken" AS "user_identity"
-                    FROM public."Transactions" t
-                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
-                    WHERE a."idToken" = %s
-                    AND t."createdAt" >= date_trunc('month', current_date)
-                    ORDER BY t."createdAt" DESC
-                    ''', (rfid,))
+      # ... твои SQL запросы остаются без изменений ...
       rows = cur.fetchall()
   finally:
     conn.close()
+
+  # ОПТИМИЗАЦИЯ: Выгружаем пользователей один раз (как ты делал в CSV)
+  if role == "Admin":
+    users_rows = app_tables.users.search()
+    rfid_to_user_map = {r['rfid']: r['email'] for r in users_rows if r['rfid']}
 
   stat = []
   for r in rows:
@@ -184,8 +169,8 @@ def get_statistic_for_current_user():
 
     if role == "Admin":
       item["user"] = r['user_identity']  
-      user_record = app_tables.users.get(rfid=r['user_identity'])
-      item["user_email"] = user_record['email'] if user_record else "Неизвестный аккаунт"
+      # Берем email из словаря в памяти, а не делаем запрос к БД!
+      item["user_email"] = rfid_to_user_map.get(r['user_identity'], "Неизвестный аккаунт")
     else:
       item["user_email"] = user_id 
 

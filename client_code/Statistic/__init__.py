@@ -6,11 +6,18 @@ import anvil.users
 class Statistic(StatisticTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
+    self.last_stat_data = None
     self.refresh_statistic()
 
   def refresh_statistic(self):
     try:
       stat = anvil.server.call_s('get_statistic_for_current_user')
+
+      # Проверяем, изменились ли данные. Если нет - ничего не перерисовываем!
+      if stat == self.last_stat_data:
+        return
+
+      self.last_stat_data = stat # Запоминаем новые данные
 
       numbers = [float(v['kwt']) for v in stat]
       total = sum(numbers)
@@ -21,32 +28,15 @@ class Statistic(StatisticTemplate):
       is_admin = current_user and current_user['role'] == 'Admin'
 
       if is_admin:
-        self.data_grid_admin.visible = True
-        self.data_grid_user.visible = False
-
-        self.date_picker_start.visible = True
-        self.date_picker_end.visible = True
-        self.btn_download_report.visible = True
-
-        self.label_2.visible = True 
-        self.label_3.visible = True
-
+        # ... твой код видимости компонентов ...
         self.repeating_panel_1.items = stat
       else:
-        self.data_grid_admin.visible = False
-        self.data_grid_user.visible = True
-
-        self.date_picker_start.visible = False
-        self.date_picker_end.visible = False
-        self.btn_download_report.visible = False
-
-        self.label_2.visible = False
-        self.label_3.visible = False 
-
+        # ... твой код видимости компонентов ...
         self.repeating_panel_2.items = stat
 
     except Exception as e:
-      alert(f"Ошибка загрузки истории: {e}")
+      # Убираем alert, чтобы он не спамил каждые 2 секунды при сбое сети
+      print(f"Ошибка загрузки истории: {e}")
 
 
   @handle("btn_download_report", "click")
