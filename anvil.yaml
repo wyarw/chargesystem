@@ -64,7 +64,7 @@ db_schema:
 metadata: {description: Сервис зарядных станций, logo_img: 'asset:images.png', title: Зарядка}
 name: Alcopack charge
 native_deps: {head_html: '<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;600&family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet" rel="preload" as="font" crossorigin="anonymous">'}
-package_name: Alcopack_charge
+package_name: ChargeSystem
 runtime_options:
   client_version: '3'
   legacy_features: {bootstrap3: true, class_names: true}
