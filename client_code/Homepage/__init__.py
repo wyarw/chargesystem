@@ -10,7 +10,6 @@ class Homepage(HomepageTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-    # Жестко запускаем глобальный таймер на 2 секунды для ВСЕХ
     self.timer_1.set_event_handler('tick', self.global_heartbeat_tick)
     self.timer_1.interval = 2
 
@@ -49,7 +48,6 @@ class Homepage(HomepageTemplate):
     active_components = self.content_panel.get_components()
 
     if active_components:
-      # ИСПРАВЛЕНО: Берем конкретную форму (первый элемент массива), а не сам массив!
       active_form = active_components[0]
 
       try:

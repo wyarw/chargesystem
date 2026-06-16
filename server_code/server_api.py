@@ -51,7 +51,7 @@ def get_active_transactions():
                     JOIN public."Authorizations" a ON t."authorizationId" = a.id
                     WHERE t."isActive" = %s
                     ORDER BY t.id ASC
-                    ''', (True,)) # ДОБАВЛЕНА СОРТИРОВКА ДЛЯ АДМИНА
+                    ''', (True,))
       else:
         cur.execute('''
                     SELECT t.id, t."transactionId", t."totalKwh", t."stationId", t."startTime", t."connectorId", a."idToken" AS "user_rfid"
@@ -59,7 +59,7 @@ def get_active_transactions():
                     JOIN public."Authorizations" a ON t."authorizationId" = a.id
                     WHERE a."idToken" = %s AND t."isActive" = %s
                     ORDER BY t.id ASC
-                    ''', (rfid, True)) # ДОБАВЛЕНА СОРТИРОВКА ДЛЯ ЮЗЕРА
+                    ''', (rfid, True))
       rows = cur.fetchall()
   finally:
     conn.close()
@@ -161,7 +161,6 @@ def get_statistic_for_current_user():
                     ORDER BY t."createdAt" DESC
                     ''')
       else:
-        # ИСПРАВЛЕНО: убрали лишний %s из SELECT, выбираем реальный idToken из базы
         cur.execute('''
                     SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
                            t."createdAt" AS "startTime",
@@ -183,13 +182,12 @@ def get_statistic_for_current_user():
       "kwt": r['totalKwh']
     }
 
-    # ИСПРАВЛЕНО: Теперь формирование ответа безопасно для любой роли
     if role == "Admin":
       item["user"] = r['user_identity']  
       user_record = app_tables.users.get(rfid=r['user_identity'])
       item["user_email"] = user_record['email'] if user_record else "Неизвестный аккаунт"
     else:
-      item["user_email"] = user_id  # Обычный юзер видит только свой email
+      item["user_email"] = user_id 
 
     stat.append(item)
   return stat
@@ -229,7 +227,6 @@ def start_session_for_station(station_id, port_id):
 def stop_session_for_station(station_id, trans_id):
   role, user_id, rfid = _current_user_role_and_id()
 
-  # ЗАЩИТА: Проверка владельца транзакции.
   if role != "Admin":
     conn = connect()
     try:
@@ -240,8 +237,6 @@ def stop_session_for_station(station_id, trans_id):
           "WHERE (t.\"transactionId\" = %s OR t.id = %s) "
           "AND a.\"idToken\" = %s AND t.\"isActive\" = %s"
         )
-        # ИСПРАВЛЕНО: Преобразуем trans_id в строку с помощью str(trans_id), 
-        # чтобы база данных могла сравнить его с текстовым полем transactionId
         cur.execute(query, (str(trans_id), trans_id, rfid, True))
         has_access = cur.fetchone()
         if not has_access:
@@ -258,14 +253,11 @@ def stop_session_for_station(station_id, trans_id):
   try:
     data = resp.json()
 
-    # Если API вернуло список (как было заложено изначально)
     if isinstance(data, list) and len(data) > 0:
-      # Проверяем первый элемент списка, поддерживая и булево значение, и строку "true"
       first_item = data[0]
       if first_item.get("success") is True or str(first_item.get("success")).lower() == "true":
         res = True
 
-    # Если API вернуло обычный словарь (объект)
     elif isinstance(data, dict):
       if data.get("success") is True or str(data.get("success")).lower() == "true":
         res = True
