@@ -9,7 +9,7 @@ class SessionForm(SessionFormTemplate):
     self.refresh_session()
 
   def refresh_session(self):
-    """Метод бесшумного периодического обновления экрана текущей сессии (каждые 2 секунды)"""
+    """Метод бесшумного периодического обновления экрана текущей сессии"""
     try:
       data_list = anvil.server.call_s('get_active_transactions')
     except Exception as e:
