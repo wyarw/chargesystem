@@ -2,6 +2,7 @@ from ._anvil_designer import StatisticTemplate
 from anvil import *
 import anvil.server
 import anvil.users
+import time
 
 class Statistic(StatisticTemplate):
   def __init__(self, **properties):
