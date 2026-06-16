@@ -150,27 +150,49 @@ def get_statistic_for_current_user():
 
   try:
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-      # ... твои SQL запросы остаются без изменений ...
+      if role == "Admin":
+        cur.execute('''
+                    SELECT ROUND(t."totalKwh"::numeric, 3)::text AS "totalKwh", 
+                           t."createdAt" AS "startTime",
+                           a."idToken" AS "user_identity"
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE t."createdAt" >= date_trunc('month', current_date)
+                    ORDER BY t."createdAt" DESC
+                    ''')
+      else:
+        cur.execute('''
+                    SELECT ROUND(t."totalKwh"::numeric, 3)::text AS "totalKwh", 
+                           t."createdAt" AS "startTime",
+                           a."idToken" AS "user_identity"
+                    FROM public."Transactions" t
+                    JOIN public."Authorizations" a ON t."authorizationId" = a.id
+                    WHERE a."idToken" = %s
+                    AND t."createdAt" >= date_trunc('month', current_date)
+                    ORDER BY t."createdAt" DESC
+                    ''', (rfid,))
       rows = cur.fetchall()
   finally:
     conn.close()
 
-  # ОПТИМИЗАЦИЯ: Выгружаем пользователей один раз (как ты делал в CSV)
+  rfid_to_user_map = {}
   if role == "Admin":
     users_rows = app_tables.users.search()
     rfid_to_user_map = {r['rfid']: r['email'] for r in users_rows if r['rfid']}
 
   stat = []
   for r in rows:
+    start_time = r.get('startTime')
+    date_str = start_time.strftime("%Y-%m-%d %H:%M") if start_time else "Нет даты"
+
     item = {
-      "data": r['startTime'].strftime("%Y-%m-%d %H:%M"),
-      "kwt": r['totalKwh']
+      "data": date_str,
+      "kwt": r.get('totalKwh') or 0
     }
 
     if role == "Admin":
-      item["user"] = r['user_identity']  
-      # Берем email из словаря в памяти, а не делаем запрос к БД!
-      item["user_email"] = rfid_to_user_map.get(r['user_identity'], "Неизвестный аккаунт")
+      item["user"] = r.get('user_identity', 'Неизвестно')  
+      item["user_email"] = rfid_to_user_map.get(item["user"], "Неизвестный аккаунт")
     else:
       item["user_email"] = user_id 
 
