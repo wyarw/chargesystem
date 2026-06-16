@@ -319,10 +319,12 @@ def export_admin_report_csv(start_date_str, end_date_str):
 
     writer.writerow([
       trans['ocpp_id'] or trans['internal_id'],
-      trans('stationId'),
-      trans('connectorId'),
+      trans['stationId'],
+      trans['connectorId'],
       kwh_rounded,
-      trans('timestamp').strftime("%Y-%m-%d %H:%M:%S"),
-      user_email])
-    file_name = f"report_{start_date_str}to{end_date_str}.csv"
-    return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)
+      trans['timestamp'].strftime("%Y-%m-%d %H:%M:%S"),
+      user_email
+    ])
+
+  file_name = f"report_{start_date_str}to{end_date_str}.csv"
+  return anvil.BlobMedia("text/csv", output.getvalue().encode("utf-8"), name=file_name)

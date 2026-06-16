@@ -64,21 +64,22 @@ class Statistic(StatisticTemplate):
     if not self.date_picker_start.date or not self.date_picker_end.date:
       alert("Пожалуйста, выберите обе даты для формирования отчета.")
       return
-
+  
     start_str = self.date_picker_start.date.strftime('%Y-%m-%d')
     end_str = self.date_picker_end.date.strftime('%Y-%m-%d')
-
+  
     self.btn_download_report.text = "⌛ Формирование файла..."
     self.btn_download_report.enabled = False
-
+  
+    time.sleep(0.1)
+  
     try:
       report_media = anvil.server.call('export_admin_report_csv', start_str, end_str)
-
       anvil.media.download(report_media)
-
+  
     except Exception as e:
       alert(f"Не удалось выгрузить отчет: {str(e)}")
-
+  
     finally:
       self.btn_download_report.text = "📥 СКАЧАТЬ ОТЧЕТ ПО ЗАРЯДКАМ (CSV)"
       self.btn_download_report.enabled = True
