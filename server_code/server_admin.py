@@ -36,7 +36,6 @@ def add_station(station_dict):
 @anvil.server.callable(require_user=True)
 def edit_station(station_row, station_dict):
   _ensure_admin() 
-  # ИСПРАВЛЕНО: Убрана некорректная функция has_row()
   if station_row is not None:
     station_row.update(**station_dict)
   else:
@@ -46,7 +45,6 @@ def edit_station(station_row, station_dict):
 @anvil.server.callable(require_user=True)
 def delete_station(station_row):
   _ensure_admin()  
-  # ИСПРАВЛЕНО: Убрана некорректная функция has_row()
   if station_row is not None:
     station_row.delete()
   else:
@@ -62,7 +60,6 @@ def add_user(user_dict):
 @anvil.server.callable(require_user=True)
 def edit_user(user_row, user_dict):
   _ensure_admin() 
-  # ИСПРАВЛЕНО: Убрана некорректная функция has_row()
   if user_row is not None:
     user_row.update(**user_dict)
   else:
@@ -72,7 +69,6 @@ def edit_user(user_row, user_dict):
 @anvil.server.callable(require_user=True)
 def delete_user(user_row):
   _ensure_admin()  
-  # ИСПРАВЛЕНО: Убрана некорректная функция has_row()
   if user_row is not None:
     user_row.delete()
   else:
