@@ -33,14 +33,14 @@ class SessionForm(SessionFormTemplate):
       station = session.get('stationId', 'Неизвестно')
       connector = session.get('connectorId', 'Неизвестно')
       time = session.get('startTime', '')
-      kwh = session.get('totalKwh', 0)
+      kwh = float(session.get('totalKwh', 0))
       driver_email = session.get('user_email', 'Неизвестный аккаунт') 
 
       current_user = anvil.users.get_user()
       if current_user and current_user['role'] == 'Admin':
-        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n👤 Водитель: {driver_email}\n📅 Начата: {time}\n🔋 Потрелено: {kwh} кВт·ч"
+        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n👤 Водитель: {driver_email}\n📅 Начата: {time}\n🔋 Потрелено: {kwh:.3f} кВт·ч"
       else:
-        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh} кВт·ч"
+        info_text = f"⚡ Станция: {station} | Коннектор: {connector}\n📅 Начата: {time}\n🔋 Потреблено: {kwh:.3f} кВт·ч"
 
       label_index = i * 2
       btn_index = (i * 2) + 1
