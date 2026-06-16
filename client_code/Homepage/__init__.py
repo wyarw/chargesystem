@@ -41,7 +41,6 @@ class Homepage(HomepageTemplate):
       self.load_content("start")
 
   def global_heartbeat_tick(self, **event_args):
-    """Каждые 2 секунды бесшумно дергает функции автообновления на 3 главных вкладках"""
     if self.is_loading:
       return
 

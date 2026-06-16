@@ -15,7 +15,7 @@ class Statistic(StatisticTemplate):
       numbers = [float(v['kwt']) for v in stat]
       total = sum(numbers)
       self.sum = f"{total:.2f}" 
-      self.label_1.text = f"Статистика за этот месяц. Итого: {self.sum} кВт."
+      self.label_1.text = f"Статистика за этот месяц. Итого: {self.sum} кВт·ч."
 
       current_user = anvil.users.get_user()
       is_admin = current_user and current_user['role'] == 'Admin'

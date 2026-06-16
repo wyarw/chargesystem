@@ -7,5 +7,5 @@ class ItemTemplateAdmin(ItemTemplateAdminTemplate):
     self.init_components(**properties)
 
     self.label_1.text = self.item.get('data', 'Нет даты')
-    self.label_2.text = f"{self.item.get('kwt', '0')} кВт"
+    self.label_2.text = f"{self.item.get('kwt', '0')} кВт·ч"
     self.label_3.text = f"{self.item.get('user', 'Не указан')}"

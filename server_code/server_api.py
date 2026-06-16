@@ -152,7 +152,7 @@ def get_statistic_for_current_user():
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
       if role == "Admin":
         cur.execute('''
-                    SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
+                    SELECT ROUND(t."totalKwh"::numeric, 3)::text AS "totalKwh", 
                            t."createdAt" AS "startTime",
                            a."idToken" AS "user_identity"
                     FROM public."Transactions" t
@@ -162,7 +162,7 @@ def get_statistic_for_current_user():
                     ''')
       else:
         cur.execute('''
-                    SELECT (t."totalKwh" * 1000)::text AS "totalKwh", 
+                    SELECT ROUND(t."totalKwh"::numeric, 3)::text AS "totalKwh", 
                            t."createdAt" AS "startTime",
                            a."idToken" AS "user_identity"
                     FROM public."Transactions" t
@@ -279,7 +279,7 @@ def export_admin_report_csv(start_date_str, end_date_str):
 
   output = io.StringIO()
   writer = csv.writer(output)
-  writer.writerow(["ID Транзакции", "ID Станции", "Разъем", "Потреблено (кВтч)", "Дата завершения", "Email Сотрудника"])
+  writer.writerow(["ID Транзакции", "ID Станции", "Разъем", "Потреблено (кВт·ч)", "Дата завершения", "Email Сотрудника"])
 
   conn = connect()
   try:
@@ -289,7 +289,7 @@ def export_admin_report_csv(start_date_str, end_date_str):
                          t."transactionId" AS "ocpp_id",
                          t."stationId", 
                          t."connectorId",
-                         (t."totalKwh" * 1000)::double precision AS "consumed_wh", 
+                         t."totalKwh"::double precision AS "consumed_kwh", 
                          t."createdAt" AS "timestamp",
                          a."idToken" AS "rfid"
                   FROM public."Transactions" t
@@ -308,7 +308,7 @@ def export_admin_report_csv(start_date_str, end_date_str):
   for trans in transactions:
     rfid_token = trans['rfid']
     user_email = rfid_to_user_map.get(rfid_token, f"Неизвестный RFID ({rfid_token})")
-    kwh_rounded = round(trans['consumed_wh'] / 1000, 2)
+    kwh_rounded = round(trans['consumed_kwh'], 2)
 
     writer.writerow([
       trans['ocpp_id'] or trans['internal_id'],
