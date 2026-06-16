@@ -315,7 +315,7 @@ def export_admin_report_csv(start_date_str, end_date_str):
   for trans in transactions:
     rfid_token = trans['rfid']
     user_email = rfid_to_user_map.get(rfid_token, f"Неизвестный RFID ({rfid_token})")
-    kwh_rounded = round(trans['consumed_kwh'], 2)
+    kwh_rounded = f"{trans['consumed_kwh']:.3f}"
 
     writer.writerow([
       trans['ocpp_id'] or trans['internal_id'],
